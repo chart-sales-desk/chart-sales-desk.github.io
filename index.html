@@ -26,7 +26,7 @@ let state={leads:[],events:[],performance:[],role:'',day:today()}, demo=false, l
 let selectedCohort='';
 const memoDrafts=new Map();
 const cohorts={
- today:{label:'오늘 신규',matches:l=>dayOf(l.received)===state.day},
+ today:{label:'오늘 신규',matches:l=>dayOf(l.received)===state.day&&l.contact==='신규'},
  high:{label:'관심고객 상',matches:l=>isProspect(l)&&salesStatus(l)==='관심_상'},
  medium:{label:'관심고객 중',matches:l=>isProspect(l)&&salesStatus(l)==='관심_중'},
  low:{label:'관심고객 하',matches:l=>isProspect(l)&&salesStatus(l)==='관심_하'},

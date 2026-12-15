@@ -67,11 +67,19 @@ function show(message){$('toast').textContent=message;clearTimeout(timer);timer=
 const dashboardHost=location.hostname==='chart-sales-desk.github.io';
 const crmOrigin='https://jiwondarak.com';
 const crmBase=crmOrigin+'/chart-sales-desk';
-let dashboardToken='',loginWindow,loginState;
+let dashboardToken='',loginState;
 const loginButton=document.createElement('button');
 loginButton.className='button primary';
 loginButton.textContent='영업관리 로그인';
 if(dashboardHost){
+ const loginDialog=document.createElement('dialog');
+ loginDialog.setAttribute('aria-labelledby','loginHeading');
+ loginDialog.style.width='min(380px, calc(100vw - 32px))';
+ loginDialog.innerHTML='<div class="dialog-head"><h2 id="loginHeading">영업관리 로그인</h2><button type="button" class="button">닫기</button></div><iframe title="영업관리 로그인 입력" sandbox="allow-forms allow-scripts allow-same-origin" referrerpolicy="no-referrer" style="display:block;width:100%;height:250px;border:0"></iframe>';
+ document.body.append(loginDialog);
+ const loginFrame=loginDialog.querySelector('iframe');
+ loginDialog.querySelector('button').onclick=()=>loginDialog.close();
+ loginDialog.addEventListener('close',()=>{loginState='';loginFrame.removeAttribute('src');});
  $('demo').before(loginButton);
  loginButton.onclick=async()=>{
   if(dashboardToken){
@@ -79,15 +87,14 @@ if(dashboardHost){
    return;
   }
   loginState=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
-  loginWindow=window.open(crmBase+'/dashboard-login?state='+loginState,'crm-login','popup,width=560,height=500');
-  if(!loginWindow)show('브라우저에서 로그인 팝업을 허용해 주세요.');
+  loginFrame.src=crmBase+'/dashboard-signin?state='+loginState;
+  loginDialog.showModal();
  };
  window.addEventListener('message',event=>{
-  if(event.origin!==crmOrigin||event.source!==loginWindow||event.data?.state!==loginState||
+  if(!loginDialog.open||event.origin!==crmOrigin||event.source!==loginFrame.contentWindow||event.data?.state!==loginState||
      !/^[a-f0-9]{64}$/.test(event.data?.dashboardToken||''))return;
   dashboardToken=event.data.dashboardToken;
-  loginState='';
-  loginWindow.close();
+  loginDialog.close();
   loginButton.textContent='로그아웃';
   refresh();
  });

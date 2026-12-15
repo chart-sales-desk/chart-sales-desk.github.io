@@ -10,7 +10,7 @@
 <script>
 const $=id=>document.getElementById(id);
 const stages=['신규 신청','교육영상 안내','교육영상 시청','가입완료','MT4 설치','입금 확인','MT4 사용','탐지기 설치 완료'];
-const salesStatuses=['부재중','관심_하','관심_중','관심_상','가입완료','입금완료'];
+const salesStatuses=['부재중','관심_하','관심_중','관심_상','차트설치완료'];
 const interestStatus={'낮음':'관심_하','보통':'관심_중','높음':'관심_상'};
 const contacts=['신규','통화완료','부재'];
 const ownerIds={A:'jsky',B:'ysky'};
@@ -37,6 +37,7 @@ const cohorts={
 const includes=(l,s)=>stages.indexOf(l.stage)>=stages.indexOf(s);
 const reached=l=>['연결','재통화'].includes(l.contact)||state.events.some(e=>e.lead_id===l.id&&/통화 (연결|재통화)/.test(e.summary));
 function salesStatus(lead){
+ if(cohorts.installed.matches(lead))return '차트설치완료';
  if(includes(lead,'입금 확인'))return '입금완료';
  if(lead.stage==='가입완료')return '가입완료';
  if(lead.contact==='부재')return '부재중';
@@ -378,7 +379,7 @@ $('rows').addEventListener('submit',async event=>{
 });
 $('stageFilter').innerHTML+=opts(salesStatuses,'');
 for(const id of ['search','owner','filter'])$(id).addEventListener('input',render);
-$('stageFilter').addEventListener('input',()=>{if(page==='home'&&$('stageFilter').value==='입금완료'){selectedCohort='';navigate('queue');}else render();});
+$('stageFilter').addEventListener('input',render);
 
 $('latestCalls').onclick=()=>{historyMode='latest';loadHistory();};
 $('allCalls').onclick=()=>{historyMode='all';loadHistory();};

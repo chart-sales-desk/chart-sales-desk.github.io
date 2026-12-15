@@ -6,7 +6,7 @@
 <section class="panel" id="queue"><div class="section-head"><h2 id="queueHeading">우선 전화 목록</h2><span id="count" class="pill"></span></div><div class="toolbar"><input id="search" type="search" placeholder="이름, 전화번호 검색" aria-label="연락처 검색"><select id="owner" aria-label="담당자"><option value="">모든 담당자</option><option value="A">jsky</option><option value="B">ysky</option></select><select id="filter" aria-label="통화 상태"><option value="">모든 통화 상태</option><option>신규</option><option>통화완료</option><option>부재</option></select><select id="stageFilter" aria-label="영업 상태"><option value="">모든 영업 상태</option></select></div><div class="scroll"><table><thead><tr><th>신청자</th><th id="priorityColumn">우선순위</th><th>담당</th><th>통화 상태</th><th>영업 상태</th><th>다음 연락</th><th>통화 내용</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel" id="history" hidden><div class="section-head"><h2 id="historyHeading">마지막 통화기록</h2><div class="header-actions" aria-label="통화 기록 보기"><button type="button" class="button" id="latestCalls" aria-pressed="true">마지막 통화기록</button><button type="button" class="button" id="allCalls" aria-pressed="false">전체 통화내역</button></div></div><div class="scroll"><table><thead><tr><th>날짜와 시간</th><th>고객 / 연락처</th><th>작성자</th><th>통화 내용</th></tr></thead><tbody id="historyRows"></tbody></table></div><button type="button" class="button" id="moreCalls" hidden>이전 기록 더 보기</button></section>
 <section class="panel" id="team"><div class="section-head"><h2>담당자별 진행 현황</h2></div><div class="team" id="teamRows"></div></section>
-</main></div><dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="button" id="close">닫기</button></div><form id="form"></form></dialog><dialog id="customerHistory" aria-labelledby="customerHistoryTitle"><div class="dialog-head"><h2 id="customerHistoryTitle"></h2><button class="button" id="closeCustomerHistory" type="button">닫기</button></div><p class="muted" id="customerHistoryPhone"></p><ol class="customer-calls" id="customerCalls"></ol><button class="button" id="moreCustomerCalls" type="button" hidden>이전 기록 더 보기</button></dialog><div id="toast" class="toast" role="status"></div>
+</main></div><dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="button" id="close">닫기</button></div><p id="resultClock" class="muted" style="font-size:14px;margin:4px 0 0" hidden>현재 한국시간 <time></time></p><form id="form"></form></dialog><dialog id="customerHistory" aria-labelledby="customerHistoryTitle"><div class="dialog-head"><h2 id="customerHistoryTitle"></h2><button class="button" id="closeCustomerHistory" type="button">닫기</button></div><p class="muted" id="customerHistoryPhone"></p><ol class="customer-calls" id="customerCalls"></ol><button class="button" id="moreCustomerCalls" type="button" hidden>이전 기록 더 보기</button></dialog><div id="toast" class="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id);
 const stages=['신규 신청','교육영상 안내','교육영상 시청','가입완료','MT4 설치','입금 확인','MT4 사용','탐지기 설치 완료'];
@@ -294,13 +294,21 @@ function readCallback(fields){
  return fields.callbackDay+'T'+String(hour).padStart(2,'0')+':'+fields.callbackMinute;
 }
 function openForm(kind,l){
+ const resultClock=$('resultClock');
+ resultClock.hidden=kind!=='lead';
+ if(kind==='lead'){
+   const now=new Date();
+   const time=resultClock.querySelector('time');
+   time.dateTime=now.toISOString();
+   time.textContent=now.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'});
+ }
  const form=$('form');$('dialogTitle').textContent=kind==='lead'?l.name+' 영업 기록':'신규 신청 등록';
  const field=(label,name,type='text',value='',extra='')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></label>';
  const select=(label,name,values,value)=>'<label>'+label+'<select name="'+name+'">'+opts(values,value)+'</select></label>';
  let fields;
  if(kind==='lead'){
  const events=state.events.filter(e=>e.lead_id===l.id);
- fields='<div class="fields">'+select('통화 결과','contact',contacts,contactLabel(l.contact))+select('관심도','intent',Object.values(interestCodes),interestCodes[l.intent])+callbackFields(l.callback)+'<label>담당자'+(state.role==='admin'?'<select name="owner">'+Object.entries(ownerIds).map(([value,id])=>'<option value="'+value+'"'+(value===l.owner?' selected':'')+'>'+id+'</option>').join('')+'</select>':'<input value="'+esc(ownerIds[l.owner]||l.owner)+'" readonly>')+'</label>'+'</div><label>이전 통화 메모<textarea readonly>'+esc(l.note)+'</textarea></label><div><strong>최근 이력</strong><ul class="events">'+(events.map(e=>'<li>'+esc(new Date(e.occurred).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}))+' · '+esc(e.actor)+' · '+esc(e.summary)+'</li>').join('')||'<li>아직 기록이 없습니다.</li>')+'</ul></div>';
+ fields='<div class="fields">'+select('통화 결과','contact',contacts,contactLabel(l.contact))+select('관심도','intent',Object.values(interestCodes),interestCodes[l.intent])+callbackFields(l.callback)+'</div><label>이전 통화 메모<textarea readonly>'+esc(l.note)+'</textarea></label><div><strong>최근 이력</strong><ul class="events">'+(events.map(e=>'<li>'+esc(new Date(e.occurred).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}))+' · '+esc(e.actor)+' · '+esc(e.summary)+'</li>').join('')||'<li>아직 기록이 없습니다.</li>')+'</ul></div>';
  }else if(kind==='intake'){
  fields='<div class="fields">'+field('이름','name','text','','required maxlength="100"')+field('전화번호','phone','tel','','required')+field('광고 소재','ad')+field('캠페인','campaign')+'</div>';
  }

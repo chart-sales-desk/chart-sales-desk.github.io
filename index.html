@@ -277,14 +277,14 @@ function render(forceRows=false){
  }
  $('teamRows').innerHTML=['A','B'].map(o=>{const group=all.filter(l=>l.owner===o);return '<div><strong>'+ownerIds[o]+'</strong><br>담당 '+group.length+'건 · 통화 연결 '+group.filter(reached).length+'건 · 설치 '+group.filter(l=>l.stage===stages.at(-1)).length+'건</div>';}).join('');
 }
-function callbackFields(callback){
+function callbackFields(){
  const fourHoursLater=new Date(Date.now()+4*60*60*1000);
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{
   timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',
   hour:'2-digit',minute:'2-digit',hourCycle:'h23'
  }).formatToParts(fourHoursLater).map(({type,value})=>[type,value]));
  const defaultTime=parts.year+'-'+parts.month+'-'+parts.day+'T'+parts.hour+':'+parts.minute;
- const [day,clock]=(callback||defaultTime).split('T');
+ const [day,clock]=defaultTime.split('T');
  const [hour,minute]=clock.split(':');
  const hour12=String(Number(hour)%12||12);
  const hours=Array.from({length:12},(_,i)=>String(i+1));
@@ -307,7 +307,7 @@ function toggleCallback(button){
  if(!lead)return;
  const editor=document.createElement('form');
  editor.dataset.callback=lead.id;
- editor.innerHTML=callbackFields(lead.callback)+'<div class="memo-actions"><button class="button primary" type="submit">예약 저장</button></div>';
+ editor.innerHTML=callbackFields()+'<div class="memo-actions"><button class="button primary" type="submit">예약 저장</button></div>';
  memo.append(editor);
  button.setAttribute('aria-expanded','true');
  editor.elements.callbackDay.focus();

@@ -174,7 +174,7 @@ function memoEditor(lead){
  if(!canWrite)return summary;
  const interest='<label>관심도<select data-interest="'+id+'">'+opts(Object.values(interestCodes),interestCodes[lead.intent])+'</select></label>';
  const callbackButton='<button type="button" class="button" data-open-callback="'+id+'" aria-expanded="false">재통화 예약</button>';
- if(!draft)return '<div class="memo">'+summary+interest+'<div class="memo-actions"><button type="button" class="button primary" data-new-call="'+id+'">새 통화내용</button>'+(latest?'<button type="button" class="button" data-edit-call="'+id+'">수정</button>':'')+'<button type="button" class="button" data-missed="'+id+'">부재</button>'+callbackButton+'</div></div>';
+ if(!draft)return '<div class="memo">'+summary+interest+'<div class="memo-actions"><button type="button" class="button primary" data-new-call="'+id+'">새 통화내용</button>'+(latest?'<button type="button" class="button" data-edit-call="'+id+'">수정</button>':'')+(lead.contact==='신규'&&!latest?'<button type="button" class="button" data-missed="'+id+'">부재</button>':'')+callbackButton+'</div></div>';
  const label=draft.mode==='edit'?'마지막 통화내용 수정':'새 통화내용';
  return '<div class="memo" data-memo="'+id+'">'+(draft.mode==='new'?summary:'')+'<label>'+label+'<textarea maxlength="3000" aria-label="'+esc(lead.name)+' '+label+'" placeholder="통화 내용을 입력하세요">'+esc(draft.note)+'</textarea></label>'+interest+'<div class="memo-actions"><small role="status">'+esc(draft.status)+'</small><button type="button" class="button" data-close-call="'+id+'">입력 닫기</button>'+callbackButton+'</div></div>';
 }
@@ -342,6 +342,7 @@ function updateLead(id,changes){
  const task=pending.catch(()=>{}).then(async()=>{
   const lead=state.leads.find(item=>item.id===id);
   if(!lead)throw Error('고객 정보를 다시 불러와 주세요.');
+  if(changes.contact==='부재'&&(lead.contact!=='신규'||latestCall(id)))throw Error('부재는 첫 통화 전인 신규 고객만 처리할 수 있습니다.');
   if(Object.entries(changes).every(([key,value])=>lead[key]===value))return;
   if(demo){Object.assign(lead,changes);render();return;}
   const body={id,updated:lead.updated,contact:lead.contact,intent:lead.intent,stage:lead.stage,callback:lead.callback,note:lead.note,...changes};

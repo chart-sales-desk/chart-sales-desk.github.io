@@ -29,13 +29,18 @@ function salesStatus(lead){
  if(lead.contact==='부재')return '부재중';
  return reached(lead)?interestStatus[lead.intent]:'';
 }
-function priority(l){
+function isProspect(l){
+ return l.contact!=='종료'&&!includes(l,'입금 확인');
+}
+function priority(l,now=localNow()){
  if(l.contact==='종료'||l.stage==='탐지기 설치 완료')return [9,'완료'];
- if(l.callback&&l.callback<=localNow())return [0,'재통화 시간 도래'];
- if(l.contact==='신규')return [1,'첫 통화'];
- if(includes(l,'입금 확인'))return [2,'설치 진행'];
- if(l.intent==='높음')return [3,'관심 높음'];
- if(l.callback)return [5,'재통화 예정'];
+ if(!isProspect(l))return [8,'입금완료'];
+ if(l.callback)return l.callback<=now?[0,'재통화 시간 도래']:[7,'재통화 예정'];
+ if(reached(l)&&l.intent==='높음')return [1,'관심상'];
+ if(l.stage==='가입완료')return [2,'가입완료'];
+ if(l.contact==='신규')return [3,'첫 통화'];
+ if(reached(l)&&l.intent==='보통')return [4,'관심중'];
+ if(reached(l)&&l.intent==='낮음')return [5,'관심하'];
  return [6,'후속 연락'];
 }
 const sample=[
@@ -112,15 +117,17 @@ function render(){
  document.querySelector('[data-page=ads]').hidden=state.role!=='admin';
  $('summary').hidden=page!=='home';$('pipeline').hidden=page!=='home';$('team').hidden=page!=='home'||!['admin','A'].includes(state.role);$('queue').hidden=page==='ads';$('ads').hidden=page!=='ads';
  $('queueHeading').textContent=page==='home'?'우선 전화 목록':'연락처 관리';
- $('cards').innerHTML=[['오늘 신규',fresh.length],['첫 통화 대기',all.filter(l=>priority(l)[0]===1).length],['재통화 시간 도래',all.filter(l=>priority(l)[0]===0).length],['탐지기 설치 완료',all.filter(l=>l.stage===stages.at(-1)).length]].map(([k,v])=>'<div class="card"><label>'+k+'</label><strong>'+v+'건</strong></div>').join('');
- const pending=all.filter(l=>(state.role==='admin'||l.owner===state.role)&&l.contact==='신규'&&priority(l)[0]!==9).length;
+ const now=localNow();
+ $('cards').innerHTML=[['오늘 신규',fresh.length],['첫 통화 대기',all.filter(l=>isProspect(l)&&l.contact==='신규').length],['재통화 시간 도래',all.filter(l=>priority(l,now)[0]===0).length],['탐지기 설치 완료',all.filter(l=>l.stage===stages.at(-1)).length]].map(([k,v])=>'<div class="card"><label>'+k+'</label><strong>'+v+'건</strong></div>').join('');
+ const pending=all.filter(l=>(state.role==='admin'||l.owner===state.role)&&l.contact==='신규'&&isProspect(l)).length;
  $('newBadge').hidden=!state.role;
  $('newBadge').classList.toggle('has-new',pending>0);
  if($('badgeCount').textContent!==String(pending))$('badgeCount').textContent=pending;
  $('newBadge').setAttribute('aria-label','신규 DB '+pending+'건, 첫 통화 대기 목록 열기');
  document.title=(pending&&!demo?'('+pending+') ':'')+'차트 리드 영업관리';
  const query=$('search').value.trim().toLowerCase(), phoneQuery=query.replace(/\D/g,'');
- const items=all.filter(l=>(!query||[l.name,l.phone,l.ad,l.campaign].join(' ').toLowerCase().includes(query)||(phoneQuery.length>=3&&l.phone.replace(/\D/g,'').includes(phoneQuery)))&&(!$('owner').value||l.owner===$('owner').value)&&(!$('filter').value||l.contact===$('filter').value)&&(!$('stageFilter').value||salesStatus(l)===$('stageFilter').value)&&(!selectedStage||l.stage===selectedStage)).sort((a,b)=>priority(a)[0]-priority(b)[0]||((priority(a)[0]===0?a.callback.localeCompare(b.callback):0))||a.received.localeCompare(b.received));
+ const source=page==='home'?all.filter(isProspect):all;
+ const items=source.filter(l=>(!query||[l.name,l.phone,l.ad,l.campaign].join(' ').toLowerCase().includes(query)||(phoneQuery.length>=3&&l.phone.replace(/\D/g,'').includes(phoneQuery)))&&(!$('owner').value||l.owner===$('owner').value)&&(!$('filter').value||l.contact===$('filter').value)&&(!$('stageFilter').value||salesStatus(l)===$('stageFilter').value)&&(!selectedStage||l.stage===selectedStage)).sort((a,b)=>priority(a,now)[0]-priority(b,now)[0]||((priority(a,now)[0]===0?a.callback.localeCompare(b.callback):0))||a.received.localeCompare(b.received));
  $('count').textContent=items.length+'명';
  $('rows').innerHTML=items.map(l=>{const [rank,label]=priority(l);return '<tr><td><strong>'+esc(l.name)+'</strong><br>'+(demo?esc(l.phone):'<a href="tel:'+esc(l.phone.replace(/[^+\d]/g,''))+'">'+esc(l.phone)+'</a>')+'</td><td><span class="pill '+(rank<2?'urgent':rank<=3?'good':'')+'">'+label+'</span></td><td>'+esc(l.ad)+'</td><td>영업자 '+esc(l.owner)+'</td><td>'+esc(l.contact)+'</td><td>'+esc(salesStatus(l)||'—')+'</td><td>'+esc(l.callback.replace('T',' ')||'—')+'</td><td><button class="button" data-lead="'+esc(l.id)+'">'+(state.role==='admin'||l.owner===state.role?'결과 입력':'기록 보기')+'</button></td></tr>';}).join('')||'<tr><td colspan="8" class="empty">표시할 연락처가 없습니다.</td></tr>';
  $('steps').innerHTML=stages.map((s,i)=>{const n=all.filter(l=>l.stage===s).length;return '<button class="step" data-step="'+i+'" aria-pressed="'+(selectedStage===s)+'">'+s+'<strong>'+n+'</strong><div class="meter"><span style="width:'+(all.length?100*n/all.length:0)+'%"></span></div></button>';}).join('');
@@ -169,8 +176,8 @@ $('stageFilter').innerHTML+=opts(salesStatuses,'');
 $('adDay').value=today();
 $('allDays').onclick=()=>{$('adDay').value='';render();};
 for(const id of ['search','owner','filter','adDay'])$(id).addEventListener('input',render);
-$('stageFilter').addEventListener('input',()=>{selectedStage='';render();});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.page)navigate(b.dataset.page);if(b.dataset.lead){const l=state.leads.find(v=>v.id===b.dataset.lead);if(l)openForm('lead',l);}if(b.dataset.step!==undefined){const stage=stages[Number(b.dataset.step)];selectedStage=selectedStage===stage?'':stage;$('stageFilter').value='';render();$('queue').scrollIntoView({block:'start'});}});
+$('stageFilter').addEventListener('input',()=>{selectedStage='';if(page==='home'&&$('stageFilter').value==='입금완료')navigate('queue');else render();});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.page)navigate(b.dataset.page);if(b.dataset.lead){const l=state.leads.find(v=>v.id===b.dataset.lead);if(l)openForm('lead',l);}if(b.dataset.step!==undefined){const stage=stages[Number(b.dataset.step)];selectedStage=selectedStage===stage?'':stage;$('stageFilter').value='';if(includes({stage},'입금 확인'))navigate('queue');else render();$('queue').scrollIntoView({block:'start'});}});
 $('newBadge').onclick=()=>{
  $('search').value='';
  $('owner').value=state.role==='admin'?'':state.role;

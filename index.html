@@ -45,9 +45,9 @@ const crmBase=crmOrigin+'/chart-sales-desk';
 let dashboardToken='',loginWindow,loginState;
 const loginButton=document.createElement('button');
 loginButton.className='button primary';
-loginButton.textContent='FastComet 로그인';
+loginButton.textContent='영업관리 로그인';
 if(dashboardHost){
- $('banner').before(loginButton);
+ $('demo').before(loginButton);
  loginButton.onclick=async()=>{
   if(dashboardToken){
    try{await api('logout',{});}finally{location.reload();}
@@ -74,7 +74,7 @@ async function api(path,data){
  if(dashboardHost&&r.status===403&&path==='state'){
   dashboardToken='';loaded=false;
   state={leads:[],events:[],performance:[],role:'',day:today()};
-  loginButton.textContent='FastComet 로그인';
+  loginButton.textContent='영업관리 로그인';
   render();
   throw Error('다시 로그인해 주세요.');
  }

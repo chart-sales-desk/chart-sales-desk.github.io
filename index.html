@@ -25,6 +25,7 @@ const opts=(values,current)=>values.map(v=>'<option'+(v===current?' selected':''
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state={leads:[],events:[],notes:[],role:'',day:today()}, demo=false, loaded=false, page='home', timer;
 let selectedCohort='';
+let notificationLeadId='';
 const memoDrafts=new Map();
 const cohorts={
  today:{label:'오늘 신규',matches:l=>dayOf(l.received)===state.day&&l.contact==='신규'},
@@ -151,6 +152,7 @@ async function disableMobilePush(){
 }
 if(canPush){
  navigator.serviceWorker.addEventListener('message',event=>{
+  if(event.data?.type==='open-notification-lead')openNotificationLead(event.data.leadId);
   if(event.data?.type==='open-new-leads')selectCohort('today',true);
  });
  pushToggle.onclick=async()=>{
@@ -180,7 +182,9 @@ if(canPush){
   }catch(error){show(error.message||'모바일 알림을 설정하지 못했습니다.');}
   finally{pushToggle.disabled=false;}
  };
- navigator.serviceWorker.getRegistration('/').then(async registration=>{
+ const existingRegistration=matchMedia('(display-mode: standalone)').matches
+  ?getPushRegistration():navigator.serviceWorker.getRegistration('/');
+ existingRegistration.then(async registration=>{
   const subscription=await registration?.pushManager.getSubscription();
   displayPushState(Boolean(subscription)&&Notification.permission==='granted');
  }).catch(()=>{});
@@ -213,7 +217,25 @@ function navigate(dest){
  $('heading').textContent={home:'영업 대시보드',queue:'연락처 관리'}[page];
  render();
 }
+function openNotificationLead(id){
+ if(typeof id!=='string'||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id))return;
+ notificationLeadId=id;
+ selectedCohort='';
+ for(const field of ['search','owner','filter','stageFilter'])$(field).value='';
+ navigate('queue');
+ $('queue').scrollIntoView({block:'nearest'});
+}
+function clearNotificationLead(){
+ if(!notificationLeadId)return;
+ notificationLeadId='';
+ const url=new URL(location.href);
+ if(url.searchParams.has('lead')){
+  url.searchParams.delete('lead');
+  history.replaceState(null,'',url);
+ }
+}
 function selectCohort(key,fromMenu=false){
+ clearNotificationLead();
  selectedCohort=!fromMenu&&selectedCohort===key?'':key;
  for(const id of ['search','owner','filter','stageFilter'])$(id).value='';
  if(fromMenu)navigate('queue');
@@ -298,9 +320,9 @@ function render(forceRows=false){
  $('newLead').hidden=state.role!=='admin';
  $('summary').hidden=page!=='home';$('team').hidden=page!=='home'||!['admin','A'].includes(state.role);
  const cohort=cohorts[selectedCohort];
- const showPriority=selectedCohort!=='today';
+ const showPriority=!notificationLeadId&&selectedCohort!=='today';
  $('priorityColumn').hidden=!showPriority;
- $('queueHeading').textContent=cohort?.label||(page==='home'?'우선 전화 목록':'연락처 관리');
+ $('queueHeading').textContent=notificationLeadId?'알림 받은 고객':cohort?.label||(page==='home'?'우선 전화 목록':'연락처 관리');
  const now=localNow();
  $('cards').innerHTML=Object.entries(cohorts).map(([key,item])=>'<button type="button" class="card cohort" data-cohort="'+key+'" aria-pressed="'+(selectedCohort===key)+'"><span>'+item.label+'</span><strong>'+all.filter(item.matches).length+'건</strong></button>').join('');
  const pending=all.filter(l=>(state.role==='admin'||l.owner===state.role)&&l.contact==='신규'&&isProspect(l)).length;
@@ -312,7 +334,7 @@ function render(forceRows=false){
  $('newBadge').setAttribute('aria-label','신규 DB '+pending+'건, 첫 통화 대기 목록 열기');
  document.title=(pending&&!demo?'('+pending+') ':'')+'차트 리드 영업관리';
  const query=$('search').value.trim().toLowerCase(), phoneQuery=query.replace(/\D/g,'');
- const source=cohort?all.filter(cohort.matches):page==='home'?all.filter(isProspect):all;
+ const source=notificationLeadId?all.filter(lead=>lead.id===notificationLeadId):cohort?all.filter(cohort.matches):page==='home'?all.filter(isProspect):all;
  const items=source.filter(l=>(!query||[l.name,l.phone].join(' ').toLowerCase().includes(query)||(phoneQuery.length>=3&&l.phone.replace(/\D/g,'').includes(phoneQuery)))&&(!$('owner').value||l.owner===$('owner').value)&&(!$('filter').value||contactLabel(l.contact)===$('filter').value)&&(!$('stageFilter').value||salesStatus(l)===$('stageFilter').value)).sort((a,b)=>!showPriority?a.received.localeCompare(b.received):priority(a,now)[0]-priority(b,now)[0]||((priority(a,now)[0]===0?a.callback.localeCompare(b.callback):0))||a.received.localeCompare(b.received));
  $('count').textContent=items.length+'명';
  if(forceRows||!$('rows').contains(document.activeElement)||!document.activeElement.closest('.memo')){
@@ -490,8 +512,9 @@ async function saveMemo(id){
  }finally{draft.saving=false;}
  if(draft.dirty)saveMemo(id);
 }
-document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;if(button.dataset.page){selectedCohort='';navigate(button.dataset.page);}if(button.dataset.cohort)selectCohort(button.dataset.cohort);if(button.dataset.menuCohort)selectCohort(button.dataset.menuCohort,true);if(button.dataset.openCallback)toggleCallback(button);if(button.dataset.missed)updateLead(button.dataset.missed,{contact:'부재'}).then(()=>{render(true);show('부재로 기록했습니다.');}).catch(error=>show(error.message));if(button.dataset.customerHistory)openCustomerHistory(button.dataset.customerHistory);if(button.dataset.newCall)openCall(button.dataset.newCall,'new');if(button.dataset.editCall)openCall(button.dataset.editCall,'edit');if(button.dataset.closeCall)closeCall(button.dataset.closeCall);});
+document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;if(button.dataset.page){clearNotificationLead();selectedCohort='';navigate(button.dataset.page);}if(button.dataset.cohort)selectCohort(button.dataset.cohort);if(button.dataset.menuCohort)selectCohort(button.dataset.menuCohort,true);if(button.dataset.openCallback)toggleCallback(button);if(button.dataset.missed)updateLead(button.dataset.missed,{contact:'부재'}).then(()=>{render(true);show('부재로 기록했습니다.');}).catch(error=>show(error.message));if(button.dataset.customerHistory)openCustomerHistory(button.dataset.customerHistory);if(button.dataset.newCall)openCall(button.dataset.newCall,'new');if(button.dataset.editCall)openCall(button.dataset.editCall,'edit');if(button.dataset.closeCall)closeCall(button.dataset.closeCall);});
 $('newBadge').onclick=()=>{
+ clearNotificationLead();
  selectedCohort='';
  $('search').value='';
  $('owner').value=state.role==='admin'?'':state.role;
@@ -513,8 +536,10 @@ $('demo').onclick=()=>{
  else{state={leads:[],events:[],notes:[],performance:[],role:'',day:today()};$('banner').hidden=true;refresh();}
  navigate('home');
 };
-if(new URLSearchParams(location.search).get('view')==='today')selectCohort('today',true);
-else render();
+const startQuery=new URLSearchParams(location.search);
+if(startQuery.get('lead'))openNotificationLead(startQuery.get('lead'));
+else if(startQuery.get('view')==='today')selectCohort('today',true);
+render();
 refresh();setInterval(refresh,4000);
 </script></body></html>
 

@@ -417,7 +417,7 @@ function render(forceRows=false){
  $('receiptEnd').min=receiptStart;
  $('clearReceiptDate').hidden=!(receiptStart||receiptEnd);
  const source=cohort?all.filter(cohort.matches):page==='home'?all.filter(isProspect):all;
- const sourceFilter=sourceFilter.value;
+ const sourceFilter=$('sourceFilter').value;
  const items=source.filter(l=>(!sourceFilter||leadSource(l)===sourceFilter)&&(!receiptStart||dayOf(l.received)>=receiptStart)&&(!receiptEnd||dayOf(l.received)<=receiptEnd)&&(!query||[l.name,l.phone].join(' ').toLowerCase().includes(query)||(phoneQuery.length>=3&&l.phone.replace(/\D/g,'').includes(phoneQuery)))&&(!$('owner').value||l.owner===$('owner').value)&&(!$('filter').value||contactLabel(l.contact)===$('filter').value)&&(!$('stageFilter').value||salesStatus(l)===$('stageFilter').value)).sort((a,b)=>b.received.localeCompare(a.received));
  $('count').textContent=items.length+'명';
  if(forceRows||!$('rows').contains(document.activeElement)||!document.activeElement.closest('.memo')){

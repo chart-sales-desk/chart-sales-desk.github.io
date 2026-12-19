@@ -479,6 +479,7 @@ function openIntake(){
  $('dialogTitle').textContent='인바운드 직접 등록';
  const field=(label,name,type='text',extra='')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" '+extra+'></label>';
  form.innerHTML='<div class="fields">'+field('이름','name','text','required maxlength="100"')+field('전화번호','phone','tel','required maxlength="40"')+'<input type="hidden" name="ad" value="인바운드">'+field('접수 일시 (한국시간)','receivedAt','datetime-local')+'<label class="intake-memo">등록 메모<textarea name="campaign" maxlength="100" placeholder="메모 입력 (최대 100자)"></textarea></label></div><div id="error" class="error" role="alert"></div><button class="button primary" type="submit">저장</button>';
+ form.elements.receivedAt.value=localNow();
  form.onsubmit=async e=>{
   e.preventDefault();
   const b=Object.fromEntries(new FormData(form)),submit=form.querySelector('[type=submit]');

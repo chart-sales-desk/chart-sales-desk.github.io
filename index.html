@@ -323,6 +323,12 @@ function customerMemoEditor(lead){
  const draft=customerMemoDrafts.get(lead.id);
  return '<div class="customer-memo" data-customer-memo="'+id+'"><label>고객 메모<textarea name="general" maxlength="1000" aria-label="'+esc(lead.name)+' 고객 메모" placeholder="고객 메모를 입력하세요">'+esc(draft?.value??general)+'</textarea></label><small role="status">'+esc(draft?.status||(general?'자동 저장됨':'입력하면 자동 저장'))+'</small></div>';
 }
+function hasCallRecord(lead){
+ return Boolean(latestCall(lead.id)||leadNotes(lead).legacy.trim()||reached(lead));
+}
+function canMarkUnavailable(lead){
+ return lead.contact==='신규'&&!hasCallRecord(lead)&&!memoDrafts.get(lead.id)?.note.trim();
+}
 function memoEditor(lead){
  const canWrite=state.role==='admin'||lead.owner===state.role;
  const draft=canWrite?memoDrafts.get(lead.id):null;
@@ -334,12 +340,14 @@ function memoEditor(lead){
  if(!canWrite)return summary;
  const interest='<label class="interest-field">관심도<select data-interest="'+id+'">'+opts(Object.values(interestCodes),interestCodes[lead.intent])+'</select></label>';
  const missedActions='<button type="button" class="button" data-missed="'+id+'">부재</button><button type="button" class="button" data-invalid="'+id+'">불량</button>';
+ const missedEvent=lead.contact==='부재'&&state.events.find(event=>event.lead_id===lead.id&&event.summary.split(' · ').includes('통화 부재'));
+ const restoreButton=lead.contact==='부재'?'<button type="button" class="button" data-restore-missed="'+id+'">부재 처리 되돌리기</button>'+(missedEvent?'<small>부재 처리 '+esc(new Date(missedEvent.occurred).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}))+'</small>':''):'';
  const signupButton=lead.contact!=='종료'&&reached(lead)&&!includes(lead,'가입완료')?'<button type="button" class="button" data-signup="'+id+'">가입만완료</button>':'';
  const callbackButton='<button type="button" class="button" data-open-callback="'+id+'" aria-expanded="false">재통화 예약</button>';
  if(!draft&&lead.contact==='신규'&&!previous){
-  return '<div class="memo" data-memo="'+id+'"><label>통화내용<textarea maxlength="3000" aria-label="'+esc(lead.name)+' 통화내용" placeholder="통화 내용을 입력하세요"></textarea></label>'+'<div class="memo-actions">'+interest+missedActions+callbackButton+'<small role="status"></small></div></div>';
+  return '<div class="memo" data-memo="'+id+'"><label>통화내용<textarea maxlength="3000" aria-label="'+esc(lead.name)+' 통화내용" placeholder="통화 내용을 입력하세요"></textarea></label>'+'<div class="memo-actions">'+interest+(canMarkUnavailable(lead)?missedActions:'')+callbackButton+'<small role="status"></small></div></div>';
  }
- if(!draft)return '<div class="memo">'+summary+'<div class="memo-actions">'+interest+'<button type="button" class="button primary" data-new-call="'+id+'">새 통화내용</button>'+(latest?'<button type="button" class="button" data-edit-call="'+id+'">수정</button>':'')+(lead.contact==='신규'&&!latest?missedActions:'')+callbackButton+signupButton+'</div></div>';
+ if(!draft)return '<div class="memo">'+summary+'<div class="memo-actions">'+interest+'<button type="button" class="button primary" data-new-call="'+id+'">새 통화내용</button>'+(latest?'<button type="button" class="button" data-edit-call="'+id+'">수정</button>':'')+(canMarkUnavailable(lead)?missedActions:'')+restoreButton+callbackButton+signupButton+'</div></div>';
  const label=draft.mode==='edit'?'마지막 통화내용 수정':'새 통화내용';
  return '<div class="memo" data-memo="'+id+'">'+(draft.mode==='new'&&previous?summary:'')+'<label>'+label+'<textarea maxlength="3000" aria-label="'+esc(lead.name)+' '+label+'" placeholder="통화 내용을 입력하세요">'+esc(draft.note)+'</textarea></label>'+'<div class="memo-actions">'+interest+'<small role="status">'+esc(draft.status)+'</small><button type="button" class="button" data-close-call="'+id+'">입력 닫기</button>'+callbackButton+'</div></div>';
 }
@@ -496,12 +504,13 @@ function openIntake(){
  $('dialog').showModal();
 }
 const leadSaves=new Map();
-function updateLead(id,changes){
+function updateLead(id,changes,expectedContact){
  const pending=leadSaves.get(id)||Promise.resolve();
  const task=pending.catch(()=>{}).then(async()=>{
   const lead=state.leads.find(item=>item.id===id);
   if(!lead)throw Error('고객 정보를 다시 불러와 주세요.');
-  if(['부재','종료'].includes(changes.contact)&&(lead.contact!=='신규'||latestCall(id)||memoDrafts.get(id)?.note.trim()))throw Error('부재와 불량은 첫 통화 전인 신규 고객만 처리할 수 있습니다.');
+  if(expectedContact&&lead.contact!==expectedContact)throw Error('이미 통화 상태가 변경됐습니다.');
+  if(['부재','종료'].includes(changes.contact)&&!canMarkUnavailable(lead))throw Error('부재와 불량은 첫 통화 전인 신규 고객만 처리할 수 있습니다.');
   if(Object.entries(changes).every(([key,value])=>lead[key]===value))return;
   if(demo){Object.assign(lead,changes);render();return;}
   const body={id,updated:lead.updated,contact:lead.contact,intent:lead.intent,stage:lead.stage,callback:lead.callback,note:lead.note,...changes};
@@ -656,7 +665,34 @@ async function saveMemo(id){
  }finally{draft.saving=false;}
  if(draft.dirty)saveMemo(id);
 }
-document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;if(button.dataset.page){clearNotificationLead();selectedCohort='';navigate(button.dataset.page);}if(button.dataset.cohort)selectCohort(button.dataset.cohort);if(button.dataset.menuCohort)selectCohort(button.dataset.menuCohort,true);if(button.dataset.openCallback)toggleCallback(button);if(button.dataset.invalid)updateLead(button.dataset.invalid,{contact:'종료',callback:''}).then(()=>{render(true);show('불량으로 기록했습니다.');}).catch(error=>show(error.message));if(button.dataset.signup)updateLead(button.dataset.signup,{stage:'가입완료'}).then(()=>{render(true);show('가입만완료로 기록했습니다.');}).catch(error=>show(error.message));if(button.dataset.missed)updateLead(button.dataset.missed,{contact:'부재'}).then(()=>{render(true);show('부재로 기록했습니다.');}).catch(error=>show(error.message));if(button.dataset.customerHistory)openCustomerHistory(button.dataset.customerHistory);if(button.dataset.newCall)openCall(button.dataset.newCall,'new');if(button.dataset.editCall)openCall(button.dataset.editCall,'edit');if(button.dataset.closeCall)closeCall(button.dataset.closeCall);});
+function confirmContactChange(id,action){
+ const lead=state.leads.find(item=>item.id===id);
+ if(!lead)return;
+ const restore=action==='restore';
+ if(restore?lead.contact!=='부재':!canMarkUnavailable(lead)){
+  show(restore?'이미 부재 상태가 변경됐습니다.':'첫 통화 기록을 입력했거나 이미 처리된 고객입니다.');
+  return;
+ }
+ const contact=restore?(hasCallRecord(lead)?'연결':'신규'):action, label=contactLabel(contact);
+ const dialog=$('dialog'),form=$('form');
+ $('dialogTitle').textContent=restore?'부재 처리 되돌리기':label+' 처리 확인';
+ form.innerHTML='<p><strong>'+esc(lead.name)+'</strong> 고객을 <strong>'+esc(label)+'</strong> 상태로 변경할까요?</p><div class="memo-actions"><button type="button" class="button">취소</button><button type="submit" class="button primary">확인</button></div><div class="error" role="alert"></div>';
+ const cancel=form.querySelector('[type=button]'),submit=form.querySelector('[type=submit]');
+ cancel.onclick=()=>dialog.close();
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  submit.disabled=true;
+  try{
+   await updateLead(id,contact==='종료'?{contact,callback:''}:{contact},restore?'부재':undefined);
+   dialog.close();render(true);
+   show(restore?'부재 처리를 되돌렸습니다.':label+'로 기록했습니다.');
+  }catch(error){form.querySelector('[role=alert]').textContent=error.message;}
+  finally{submit.disabled=false;}
+ };
+ dialog.showModal();
+ cancel.focus();
+}
+document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;if(button.dataset.page){clearNotificationLead();selectedCohort='';navigate(button.dataset.page);}if(button.dataset.cohort)selectCohort(button.dataset.cohort);if(button.dataset.menuCohort)selectCohort(button.dataset.menuCohort,true);if(button.dataset.openCallback)toggleCallback(button);if(button.dataset.invalid)confirmContactChange(button.dataset.invalid,'종료');if(button.dataset.signup)updateLead(button.dataset.signup,{stage:'가입완료'}).then(()=>{render(true);show('가입만완료로 기록했습니다.');}).catch(error=>show(error.message));if(button.dataset.missed)confirmContactChange(button.dataset.missed,'부재');if(button.dataset.restoreMissed)confirmContactChange(button.dataset.restoreMissed,'restore');if(button.dataset.customerHistory)openCustomerHistory(button.dataset.customerHistory);if(button.dataset.newCall)openCall(button.dataset.newCall,'new');if(button.dataset.editCall)openCall(button.dataset.editCall,'edit');if(button.dataset.closeCall)closeCall(button.dataset.closeCall);});
 $('newBadge').onclick=()=>{
  clearNotificationLead();
  selectedCohort='';

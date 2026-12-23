@@ -433,14 +433,15 @@ function render(forceRows=false){
  $('priorityColumn').hidden=!showPriority;
  $('queueHeading').textContent=cohort?.label||(page==='home'?'우선 전화 목록':'연락처 관리');
  const now=localNow();
- $('cards').innerHTML=Object.entries(cohorts).map(([key,item])=>'<button type="button" class="card cohort" data-cohort="'+key+'" aria-pressed="'+(selectedCohort===key)+'"><span>'+item.label+'</span><strong>'+all.filter(item.matches).length+'건</strong></button>').join('');
- const pending=all.filter(l=>(state.role==='admin'||l.owner===state.role)&&l.contact==='신규'&&isProspect(l)).length;
+ const pending=all.filter(cohorts.today.matches).length;
+ $('cards').innerHTML=Object.entries(cohorts).map(([key,item])=>'<button type="button" class="card cohort" data-cohort="'+key+'" aria-pressed="'+(selectedCohort===key)+'"><span>'+item.label+'</span><strong>'+(key==='today'?pending:all.filter(item.matches).length)+'건</strong></button>').join('');
  if(!demo&&dashboardToken&&loaded)syncAppBadge(pending);
  pushToggle.hidden=!canPush||!dashboardToken||demo||!matchMedia('(display-mode: standalone)').matches;
  $('newBadge').hidden=!state.role;
  $('newBadge').classList.toggle('has-new',pending>0);
+ $('badgeCount').hidden=pending===0;
  if($('badgeCount').textContent!==String(pending))$('badgeCount').textContent=pending;
- $('newBadge').setAttribute('aria-label','신규 DB '+pending+'건, 첫 통화 대기 목록 열기');
+ $('newBadge').setAttribute('aria-label','신규 DB '+pending+'건, 오늘 신규 목록 열기');
  document.title=(pending&&!demo?'('+pending+') ':'')+'차트 리드 영업관리';
  const query=$('search').value.trim().toLowerCase(), phoneQuery=query.replace(/\D/g,'');
  const receiptStart=$('receiptStart').value, receiptEnd=$('receiptEnd').value;
@@ -759,17 +760,7 @@ function confirmContactChange(id,action,explicitStatus){
  cancel.focus();
 }
 document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;if(button.dataset.page){clearNotificationLead();selectedCohort='';navigate(button.dataset.page);}if(button.dataset.cohort)selectCohort(button.dataset.cohort);if(button.dataset.menuCohort)selectCohort(button.dataset.menuCohort,true);if(button.dataset.openCallback)toggleCallback(button);if(button.dataset.invalid)confirmContactChange(button.dataset.invalid,'종료');if(button.dataset.signup)updateLead(button.dataset.signup,{stage:'가입완료'}).then(()=>{render(true);show('가입만완료로 기록했습니다.');}).catch(error=>show(error.message));if(button.dataset.callComplete)confirmContactChange(button.dataset.callComplete,'연결');if(button.dataset.missed)confirmContactChange(button.dataset.missed,'부재');if(button.dataset.restoreMissed)confirmContactChange(button.dataset.restoreMissed,'restore');if(button.dataset.customerHistory)openCustomerHistory(button.dataset.customerHistory);if(button.dataset.newCall)openCall(button.dataset.newCall,'new');if(button.dataset.editCall)openCall(button.dataset.editCall,'edit');if(button.dataset.closeCall)closeCall(button.dataset.closeCall);});
-$('newBadge').onclick=()=>{
- clearNotificationLead();
- selectedCohort='';
- $('search').value='';$('receiptStart').value=$('receiptEnd').value='';
- $('owner').value=state.role==='admin'?'':state.role;
- $('filter').value='신규';
-
- navigate('queue');
- $('queueHeading').textContent='첫 통화 대기';
- $('queue').scrollIntoView({block:'start'});
-};
+$('newBadge').onclick=()=>selectCohort('today',true);
 $('close').onclick=()=>$('dialog').close();
 $('closeCustomerHistory').onclick=()=>$('customerHistory').close();
 $('customerHistory').addEventListener('close',()=>{customerHistory=null;});

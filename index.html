@@ -76,6 +76,58 @@
 }
 .inline-call-history{min-height:145px;max-height:300px;overflow:auto;overscroll-behavior:contain;margin-top:6px}
 .inline-call-history p+p{border-top:1px solid var(--line);margin-top:9px;padding-top:9px}
+
+/* Sales workspace */
+:root{--ink:#182438;--muted:#56657a;--line:#dce5ef;--nav:#101b2d;--accent:#244ecf;--bg:#f3f6fa;--surface:#fff;--shadow:0 1px 2px #1527460a,0 4px 12px #15274606}
+body{font-size:15px;line-height:1.5}
+.shell{grid-template-columns:218px minmax(0,1fr)}
+aside{padding:25px 15px;gap:25px;border-right:1px solid #263752}
+.brand{font-size:16px;letter-spacing:-.025em;gap:9px;min-width:0}
+.brand i{flex:0 0 32px;width:32px;height:32px;background:#a5f1df;color:#10443d}
+.nav{gap:3px}.nav button{font-size:14px;border:1px solid transparent;border-radius:8px;color:#c1cce0}
+.nav button:hover{background:#1a2a43;color:#fff}.nav button[aria-current=page]{background:#243a5b;border-color:#3a5275;color:#fff}
+.aside-foot{font-size:12px;color:#a9b8d0}
+main{max-width:1680px;padding:28px clamp(16px,3vw,44px) 48px}
+.top{gap:14px;margin-bottom:20px}.top .sub{font-size:13px;font-weight:650}.top h1{font-size:clamp(27px,3vw,36px);letter-spacing:-.055em}
+.button,.new-badge{border-radius:8px;padding:8px 12px;font-weight:700;font-size:14px}
+.button:not(.primary):hover{background:#f0f5fd;border-color:#abbddd}.button.primary:hover{background:#1d3fb0;border-color:#1d3fb0}
+.hero{background:#172d4a;border:1px solid #203b5e;border-radius:14px;padding:20px 24px;box-shadow:var(--shadow)}
+.hero h2{font-size:20px}.hero p{font-size:14px}.hero .pill{font-size:12px}
+.cards{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:10px}
+.card{padding:12px 15px;min-height:79px;box-shadow:var(--shadow)}.card strong{font-size:26px;margin-top:3px}.cohort:hover{border-color:#a5b8dd;background:#f7faff}
+.panel{padding:clamp(12px,1.65vw,23px);box-shadow:var(--shadow)}
+.filter-panel{background:#f7f9fc;border-color:#e1e8f2;padding:15px;margin-bottom:23px}
+.filter-heading{margin-bottom:11px}.filter-heading h3{font-size:15px}.filter-controls,.filter-date-row{gap:10px}
+input,select,textarea{border-color:#c9d5e5;border-radius:8px}input,select{min-height:36px;padding:6px 10px}textarea{padding:8px 10px}
+.section-head{gap:8px;margin-bottom:10px}.section-head h2{font-size:20px}.section-head .pill{font-size:12px}
+#queue th{background:#f2f5fa;color:#485973;font-size:12px;padding-block:10px;border-bottom:1px solid #dde6f2}
+#queue th.customer-cell{width:37%}#queue th.contact-cell{width:21%}#queue th.callback-cell{width:27%}
+#queue .lead-row td{padding-top:14px;padding-bottom:10px}
+#queue .customer-name{gap:6px;margin:0 0 3px;align-items:center}
+#queue .customer-name strong{font-weight:800;font-size:17px;letter-spacing:-.025em;line-height:1.25}
+#queue .customer-name .button{padding:2px 7px;font-size:11px;border-color:#bfcde0;color:#405473;line-height:1.5}
+#queue .customer-cell>a{display:block;width:fit-content;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;text-decoration:none;margin-bottom:5px}
+#queue .customer-cell>a:hover{text-decoration:underline}
+#queue .lead-owner{display:inline-flex;align-items:center;gap:5px;margin:0 7px 0 0;font-size:12px}
+#queue .lead-owner select{margin:0;min-height:26px;padding:1px 5px;font-size:12px}
+#queue .lead-source{margin-top:0;padding:2px 7px;font-size:11px;vertical-align:middle}
+#queue td[data-label="통화상태"] select{min-height:36px;font-size:13px;font-weight:650}
+#queue .received-cell time{font-size:13px;line-height:1.45}
+#rows{--lead-blue:#f1f6ff;--lead-sand:#fbf6ec}
+#queue .lead-gap td{height:14px}
+.customer-memo{gap:4px;margin-bottom:10px}.customer-memo label{font-size:12px;font-weight:750}.customer-memo textarea{display:block;width:100%;margin-top:4px;font-size:14px;font-weight:400}.customer-memo [role=status]{font-size:11px}
+#queue .memo{gap:8px;padding:0;border:0;background:transparent}
+#queue .memo-preview{background:#fff;border-color:#d7e2ef;padding:10px 12px;margin:0;box-shadow:0 1px 2px #15274605}
+#queue .memo-preview strong{font-size:13px;font-weight:800}
+.inline-call-history{margin-top:4px}.inline-call-history p{font-size:14px;line-height:1.55}
+#queue .memo-actions{gap:6px}#queue .memo-actions .button{padding:5px 9px;font-size:12px}
+#queue .memo-actions [data-call-complete]{background:#e3f3ee;border-color:#b7ddd0;color:#0c604e}
+#queue .memo-actions [data-invalid]{color:#8b2c41}
+#queue .memo-actions small{font-size:11px}.team>div{background:#fafbfd}
+dialog{border:1px solid var(--line);box-shadow:0 18px 55px #14263a45}
+@media(max-width:1200px){#queue .lead-row td{padding-block:4px}#queue .lead-row td[data-label]{font-size:13px}#queue .lead-row td[data-label]::before{font-size:11px}}
+@media(max-width:850px){aside{padding:12px 14px;gap:9px}.nav{padding-bottom:3px}.nav button{padding:6px 8px;font-size:12px}main{padding:16px 12px 32px}.hero{padding:14px}.top{margin-bottom:15px}}
+@media(max-width:520px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-height:65px}.card strong{font-size:22px}#queue tbody .lead-row,#queue tbody .lead-memo-row{padding-inline:10px}#queue .customer-name strong{font-size:16px}.header-actions{gap:6px}.header-actions .button{font-size:12px}}
 </style></head><body><div class="shell"><aside><div class="brand"><i aria-hidden="true">↗</i>차트 리드 영업관리</div><nav class="nav" aria-label="화면 선택"><button data-page="home" aria-current="page">대시보드</button><button data-page="queue">연락처 관리</button><button type="button" data-menu-cohort="today">오늘 신규</button><button type="button" data-menu-cohort="callback">재통화 예약</button></nav><div class="aside-foot" id="identity">영업팀 작업공간</div></aside><main>
 <header class="top"><div><div class="sub" id="date"></div><h1 id="heading">영업 대시보드</h1></div><div class="header-actions"><button class="new-badge" type="button" id="newBadge" hidden><span id="badgeLabel">신규 DB</span><strong id="badgeCount" aria-live="polite" aria-atomic="true">0</strong></button><button class="button" type="button" id="pushToggle" hidden>모바일 알림 켜기</button><button class="button" id="demo">샘플 보기</button> <button class="button primary" id="newLead" hidden>고객 직접 등록</button></div></header>
 <div id="banner" role="status" class="notice" hidden></div><section id="summary"><div class="hero"><div><h2 id="heroTitle">오늘의 영업 현황</h2><p>신규 신청부터 통화, MT4 사용과 탐지기 설치까지</p></div><span id="live" class="pill">연결 확인 중</span></div><div class="cards" id="cards"></div></section>

@@ -299,6 +299,7 @@ async function refresh(){
  const next=await api('state');const old=new Set(state.leads.map(l=>l.id));
  const count=next.leads.filter(l=>!old.has(l.id)).length;
  if(loaded&&count)show('신규 신청 '+count+'건이 들어왔습니다.');
+ for(const lead of next.leads)lead.name=leadNotes(lead).displayName||lead.name;
  state=next;loaded=true;$('banner').hidden=true;$('live').textContent='자동 새로고침 · 4초';render();
  }catch(e){$('live').textContent='연결 확인 필요';$('banner').hidden=false;$('banner').textContent=e.message;}
 }
@@ -453,7 +454,7 @@ function render(forceRows=false){
  const items=source.filter(l=>(!sourceFilter||leadSource(l)===sourceFilter)&&(!receiptStart||dayOf(l.received)>=receiptStart)&&(!receiptEnd||dayOf(l.received)<=receiptEnd)&&(!query||[l.name,l.phone].join(' ').toLowerCase().includes(query)||(phoneQuery.length>=3&&l.phone.replace(/\D/g,'').includes(phoneQuery)))&&(!$('owner').value||l.owner===$('owner').value)&&(!$('filter').value||callStatus(l)===$('filter').value)).sort((a,b)=>selectedCohort==='callback'?a.callback.localeCompare(b.callback)||b.received.localeCompare(a.received):b.received.localeCompare(a.received));
  $('count').textContent=items.length+'명';
  if(forceRows||!$('rows').contains(document.activeElement)||!document.activeElement.closest('.memo,.customer-memo')){
- $('rows').innerHTML=items.map(l=>{const origin=leadSource(l);const highlighted=l.id===notificationLeadId;return '<tr class="lead-row'+(highlighted?' notification-lead':'')+'"'+'><td class="received-cell" data-label="접수 일시"><time datetime="'+esc(l.received)+'">'+esc(dayOf(l.received))+'<span class="receipt-clock">'+esc(receiptClock.format(new Date(l.received)))+'</span></time></td><td class="customer-cell"><div class="customer-name"><strong>'+esc(l.name)+'</strong>'+(l.contact==='신규'&&Object.hasOwn(ownerIds,l.owner)?'<span class="pill" data-new-assignment aria-label="신규 배정 '+l.owner+'">'+l.owner+'</span>':'')+'<button class="button" type="button" data-customer-history="'+esc(l.id)+'" aria-label="'+esc(l.name)+' 통화내역">통화내역</button></div>'+(demo?esc(l.phone):'<a href="tel:'+esc(l.phone.replace(/[^+\d]/g,''))+'">'+esc(l.phone)+'</a>')+'<div class="lead-owner">담당 '+(state.role==='admin'?'<select aria-label="'+esc(l.name)+' 담당자" data-lead-owner="'+esc(l.id)+'">'+Object.keys(ownerIds).map(owner=>'<option value="'+owner+'"'+(owner===l.owner?' selected':'')+'>'+esc(ownerName(owner))+'</option>').join('')+'</select>':esc(ownerName(l.owner)))+'</div><span class="pill lead-source'+(origin==="인바운드"?" inbound":"")+'" aria-label="유입 경로 '+origin+'">'+origin+'</span></td>'+'<td data-label="통화상태">'+(state.role==='admin'||state.role===l.owner?'<select aria-label="'+esc(l.name)+' 통화상태" data-call-status="'+esc(l.id)+'">'+opts([...new Set([callStatus(l),...callStatuses])],callStatus(l))+'</select>':esc(callStatus(l)))+'</td><td class="callback-cell" data-label="다음 연락">'+esc(l.callback?.replace('T',' ')||'—')+(l.callback&&l.callback<=now?'<span class="pill urgent callback-due">재통화 시간 도래</span>':'')+'</td></tr><tr class="lead-memo-row'+(highlighted?' notification-memo':'')+'"><td class="memo-cell" colspan="'+columns+'">'+customerMemoEditor(l)+memoEditor(l)+'</td></tr>';}).join('<tr class="lead-gap" aria-hidden="true"><td colspan="'+columns+'"></td></tr>')||'<tr><td colspan="'+columns+'" class="empty">표시할 연락처가 없습니다.</td></tr>';
+ $('rows').innerHTML=items.map(l=>{const origin=leadSource(l);const highlighted=l.id===notificationLeadId;return '<tr class="lead-row'+(highlighted?' notification-lead':'')+'"'+'><td class="received-cell" data-label="접수 일시"><time datetime="'+esc(l.received)+'">'+esc(dayOf(l.received))+'<span class="receipt-clock">'+esc(receiptClock.format(new Date(l.received)))+'</span></time></td><td class="customer-cell"><div class="customer-name"><strong>'+esc(l.name)+'</strong>'+(l.contact==='신규'&&Object.hasOwn(ownerIds,l.owner)?'<span class="pill" data-new-assignment aria-label="신규 배정 '+l.owner+'">'+l.owner+'</span>':'')+(state.role==='admin'||state.role===l.owner?'<button class="button" type="button" data-edit-name="'+esc(l.id)+'" aria-label="'+esc(l.name)+' 이름 수정">이름 수정</button>':'')+'<button class="button" type="button" data-customer-history="'+esc(l.id)+'" aria-label="'+esc(l.name)+' 통화내역">통화내역</button></div>'+(demo?esc(l.phone):'<a href="tel:'+esc(l.phone.replace(/[^+\d]/g,''))+'">'+esc(l.phone)+'</a>')+'<div class="lead-owner">담당 '+(state.role==='admin'?'<select aria-label="'+esc(l.name)+' 담당자" data-lead-owner="'+esc(l.id)+'">'+Object.keys(ownerIds).map(owner=>'<option value="'+owner+'"'+(owner===l.owner?' selected':'')+'>'+esc(ownerName(owner))+'</option>').join('')+'</select>':esc(ownerName(l.owner)))+'</div><span class="pill lead-source'+(origin==="인바운드"?" inbound":"")+'" aria-label="유입 경로 '+origin+'">'+origin+'</span></td>'+'<td data-label="통화상태">'+(state.role==='admin'||state.role===l.owner?'<select aria-label="'+esc(l.name)+' 통화상태" data-call-status="'+esc(l.id)+'">'+opts([...new Set([callStatus(l),...callStatuses])],callStatus(l))+'</select>':esc(callStatus(l)))+'</td><td class="callback-cell" data-label="다음 연락">'+esc(l.callback?.replace('T',' ')||'—')+(l.callback&&l.callback<=now?'<span class="pill urgent callback-due">재통화 시간 도래</span>':'')+'</td></tr><tr class="lead-memo-row'+(highlighted?' notification-memo':'')+'"><td class="memo-cell" colspan="'+columns+'">'+customerMemoEditor(l)+memoEditor(l)+'</td></tr>';}).join('<tr class="lead-gap" aria-hidden="true"><td colspan="'+columns+'"></td></tr>')||'<tr><td colspan="'+columns+'" class="empty">표시할 연락처가 없습니다.</td></tr>';
  }
  if(notificationLeadId&&!notificationLeadScrolled){
   const target=$('rows').querySelector('.notification-lead');
@@ -504,6 +505,27 @@ function readCallback(fields){
  const hour=Number(fields.callbackHour)%12+(fields.callbackPeriod==='오후'?12:0);
  return fields.callbackDay+'T'+String(hour).padStart(2,'0')+':'+fields.callbackMinute;
 }
+function openNameEditor(id){
+ const lead=state.leads.find(item=>item.id===id);
+ if(!lead||(state.role!=='admin'&&state.role!==lead.owner))return;
+ const dialog=$('dialog'),form=$('form');
+ $('dialogTitle').textContent='고객 이름 수정';
+ form.innerHTML='<label>이름<input name="customerName" required maxlength="100" autocomplete="off"></label><div class="error" role="alert"></div><button class="button primary" type="submit">저장</button>';
+ const input=form.elements.customerName,submit=form.querySelector('[type=submit]');
+ input.value=lead.name;
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const displayName=input.value.trim();
+  if(!displayName){form.querySelector('[role=alert]').textContent='이름을 입력해 주세요.';return;}
+  submit.disabled=true;
+  try{
+   if(displayName!==lead.name)await updateLead(id,{},undefined,undefined,{displayName});
+   dialog.close();render(true);show('고객 이름을 저장했습니다.');
+  }catch(error){form.querySelector('[role=alert]').textContent=error.message;}
+  finally{submit.disabled=false;}
+ };
+ dialog.showModal();input.select();
+}
 function openIntake(){
  const form=$('form');
  $('dialogTitle').textContent='고객 직접 등록';
@@ -542,17 +564,21 @@ function openIntake(){
  $('dialog').showModal();
 }
 const leadSaves=new Map();
-function updateLead(id,changes,expectedContact,explicitStatus){
+function updateLead(id,changes,expectedContact,explicitStatus,noteFields){
  const pending=leadSaves.get(id)||Promise.resolve();
  const task=pending.catch(()=>{}).then(async()=>{
   const lead=state.leads.find(item=>item.id===id);
   if(!lead)throw Error('고객 정보를 다시 불러와 주세요.');
   if(expectedContact&&lead.contact!==expectedContact)throw Error('이미 통화 상태가 변경됐습니다.');
-  if(explicitStatus!==undefined||changes.contact||changes.stage){
-   changes={...changes,note:customerMemoPrefix+JSON.stringify({...leadNotes(lead),callStatus:explicitStatus??''})};
+  const statusChanges=explicitStatus!==undefined||changes.contact||changes.stage;
+  if(noteFields||statusChanges){
+   const fields={...leadNotes(lead),...noteFields};
+   if(statusChanges)fields.callStatus=explicitStatus??'';
+   changes={...changes,note:customerMemoPrefix+JSON.stringify(fields)};
+   if(changes.note.length>3000)throw Error('고객 기록이 너무 길어 저장할 수 없습니다.');
   }
   if(Object.entries(changes).every(([key,value])=>lead[key]===value))return;
-  if(demo){Object.assign(lead,changes);render();return;}
+  if(demo){Object.assign(lead,changes);if(noteFields?.displayName)lead.name=noteFields.displayName;render();return;}
   const body={id,updated:lead.updated,contact:lead.contact,intent:lead.intent,stage:lead.stage,callback:lead.callback,note:lead.note,...changes};
   if(body.contact==='재통화'&&!body.callback)body.contact='연결';
   await api('lead',body);
@@ -652,7 +678,7 @@ async function saveCustomerMemo(id){
  draft.dirty=false;
  customerMemoStatus(id,draft,'저장 중');
  try{
-  if(general!==leadNotes(lead).general)await updateLead(id,{note});
+  if(general!==leadNotes(lead).general)await updateLead(id,{},undefined,undefined,{general});
   customerMemoStatus(id,draft,draft.dirty?'저장 대기':'자동 저장됨');
   if(!draft.dirty)customerMemoDrafts.delete(id);
  }catch(error){
@@ -769,7 +795,7 @@ function confirmContactChange(id,action,explicitStatus){
  dialog.showModal();
  cancel.focus();
 }
-document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;if(button.dataset.page){clearNotificationLead();selectedCohort='';navigate(button.dataset.page);}if(button.dataset.cohort)selectCohort(button.dataset.cohort);if(button.dataset.menuCohort)selectCohort(button.dataset.menuCohort,true);if(button.dataset.openCallback)toggleCallback(button);if(button.dataset.invalid)confirmContactChange(button.dataset.invalid,'종료');if(button.dataset.signup)updateLead(button.dataset.signup,{stage:'가입완료'}).then(()=>{render(true);show('가입만완료로 기록했습니다.');}).catch(error=>show(error.message));if(button.dataset.callComplete)confirmContactChange(button.dataset.callComplete,'연결');if(button.dataset.missed)confirmContactChange(button.dataset.missed,'부재');if(button.dataset.restoreMissed)confirmContactChange(button.dataset.restoreMissed,'restore');if(button.dataset.customerHistory)openCustomerHistory(button.dataset.customerHistory);if(button.dataset.newCall)openCall(button.dataset.newCall,'new');if(button.dataset.editCall)openCall(button.dataset.editCall,'edit');if(button.dataset.closeCall)closeCall(button.dataset.closeCall);});
+document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;if(button.dataset.page){clearNotificationLead();selectedCohort='';navigate(button.dataset.page);}if(button.dataset.cohort)selectCohort(button.dataset.cohort);if(button.dataset.menuCohort)selectCohort(button.dataset.menuCohort,true);if(button.dataset.openCallback)toggleCallback(button);if(button.dataset.invalid)confirmContactChange(button.dataset.invalid,'종료');if(button.dataset.signup)updateLead(button.dataset.signup,{stage:'가입완료'}).then(()=>{render(true);show('가입만완료로 기록했습니다.');}).catch(error=>show(error.message));if(button.dataset.callComplete)confirmContactChange(button.dataset.callComplete,'연결');if(button.dataset.missed)confirmContactChange(button.dataset.missed,'부재');if(button.dataset.restoreMissed)confirmContactChange(button.dataset.restoreMissed,'restore');if(button.dataset.editName)openNameEditor(button.dataset.editName);if(button.dataset.customerHistory)openCustomerHistory(button.dataset.customerHistory);if(button.dataset.newCall)openCall(button.dataset.newCall,'new');if(button.dataset.editCall)openCall(button.dataset.editCall,'edit');if(button.dataset.closeCall)closeCall(button.dataset.closeCall);});
 $('newBadge').onclick=()=>selectCohort('today',true);
 $('close').onclick=()=>$('dialog').close();
 $('closeCustomerHistory').onclick=()=>$('customerHistory').close();

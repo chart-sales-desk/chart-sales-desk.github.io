@@ -128,6 +128,40 @@ dialog{border:1px solid var(--line);box-shadow:0 18px 55px #14263a45}
 @media(max-width:1200px){#queue .lead-row td{padding-block:4px}#queue .lead-row td[data-label]{font-size:13px}#queue .lead-row td[data-label]::before{font-size:11px}}
 @media(max-width:850px){aside{padding:12px 14px;gap:9px}.nav{padding-bottom:3px}.nav button{padding:6px 8px;font-size:12px}main{padding:16px 12px 32px}.hero{padding:14px}.top{margin-bottom:15px}}
 @media(max-width:520px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-height:65px}.card strong{font-size:22px}#queue tbody .lead-row,#queue tbody .lead-memo-row{padding-inline:10px}#queue .customer-name strong{font-size:16px}.header-actions{gap:6px}.header-actions .button{font-size:12px}}
+
+/* CRM workspace layout */
+:root{--ink:#1a2d30;--muted:#4e6669;--line:#d9e5e3;--nav:#133234;--accent:#08796f;--bg:#edf4f2;--shadow:0 4px 18px #1332340d}
+.shell{grid-template-columns:224px minmax(0,1fr)}
+aside{background:#133234;border:none;padding:24px 13px;gap:21px}.brand{background:#214548;border:1px solid #3b6161;border-radius:13px;padding:11px;color:#fff}.brand i{background:#a1ead6;color:#123c39}.nav{gap:4px}.nav button{color:#c5dedc;padding:8px 10px;border-radius:7px}.nav button:hover{background:#254b4d}.nav button[aria-current=page]{background:#d9f3eb;color:#123c38;border-color:#d9f3eb}.aside-foot{border-color:#3b6161;color:#b5cfce}
+main{padding:22px clamp(14px,2.7vw,40px) 44px;max-width:1600px}
+.top{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:15px;padding:17px 20px;margin-bottom:16px}.top h1{font-size:clamp(24px,3vw,34px);line-height:1.2}.top .sub{color:#50716f;margin-bottom:3px}.header-actions{gap:7px}.header-actions .button{min-height:36px;padding-inline:12px}.new-badge{background:#e2f4ef;color:#135a50;border-color:#a9d8cb}.new-badge:hover{background:#d3eee6}.button.primary:hover{background:#066458;border-color:#066458}.button:not(.primary):hover{background:#eaf6f2;border-color:#a8c9c2}
+.hero{background:#173b3c;border-color:#245252;padding:19px 21px}.hero p{color:#c4dfdc}.hero .pill{background:#d8f5ec;color:#185348}.cards{gap:8px}.cohort{border-radius:10px}.cohort strong{font-size:23px}.cohort:hover,.cohort[aria-pressed=true]{background:#e1f4ee;border-color:#79b5a7}
+#queue{background:transparent;border:0;box-shadow:none;padding:0}.filter-panel{background:#fff;border-color:var(--line);border-radius:13px;box-shadow:var(--shadow);margin-bottom:17px}.filter-heading h3{font-size:16px}.filter-controls select,.filter-dates input{background:#f9fcfb}.receipt-presets .button{padding:5px 11px}.receipt-presets [aria-pressed=true]{background:#dff3eb;color:#175f53;border-color:#77aa9e}
+#queue>.section-head{padding:0 3px;margin-bottom:9px}.section-head .pill,.pill{background:#e4efec;color:#255a55}.pill.urgent{background:#ffeced;color:#a62339}.new-badge.has-new strong{background:#c22843;color:#fff}
+#queue .scroll{overflow:visible}#queue table,#queue tbody{display:block;min-width:0;width:100%}#queue thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#queue tbody .lead-row,#queue tbody .lead-memo-row{padding:0;border:1px solid #cddedb;border-radius:0;margin:0;min-width:0;background:var(--lead-card-background)}
+#rows{--lead-blue:#fff;--lead-sand:#f4faf8}
+#queue tbody .lead-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.26fr) minmax(116px,.29fr) minmax(140px,.35fr);gap:9px 13px;padding:13px 15px 12px;border-bottom:0;border-radius:12px 12px 0 0}
+#queue #rows>.lead-row>td,#queue #rows>.lead-memo-row>.memo-cell{background:transparent!important;border:0;border-radius:0;padding:0;min-width:0}
+#queue #rows>.lead-row.notification-lead,#queue #rows>.lead-memo-row.notification-memo{background:#e7f6ff;border-color:#7aa8cd}
+#queue #rows>.lead-row>td::before{content:attr(data-label);display:block;margin:0 0 4px;color:#4e6669;font-size:11px;font-weight:750}
+#queue #rows>.lead-row>.customer-cell{grid-column:1;grid-row:1;display:flex;align-items:center;align-content:center;flex-wrap:wrap;gap:5px 8px;padding:0}
+#queue #rows>.lead-row>.customer-cell::before{display:none}#queue #rows>.lead-row>.received-cell{grid-column:2;grid-row:1}
+#queue #rows>.lead-row>.received-cell time,#queue #rows>.lead-row .receipt-clock{display:inline}#queue #rows>.lead-row .receipt-clock{margin-left:5px}
+#queue .customer-name{margin:0;gap:5px}#queue .customer-name strong{font-size:17px;overflow-wrap:anywhere}#queue .customer-name .button{border-color:#cadae0;background:#f4f9f8;color:#3c5e60;font-size:11px}
+#queue .customer-cell>a{display:inline-block;margin:0;color:#08695f;white-space:nowrap;font-size:13px}
+#queue .lead-owner{margin:0;gap:4px;white-space:nowrap}#queue .lead-source{margin:0;background:#e7eef6;color:#385873}#queue .lead-source.inbound{background:#d7efe5;color:#1d624d}
+#queue #rows>.lead-memo-row{display:block;border-top:0;border-radius:0 0 12px 12px;margin-bottom:12px;padding:0 15px 13px;box-shadow:0 3px 8px #143b3407}
+#queue #rows>.lead-memo-row>.memo-cell{display:grid;grid-template-columns:minmax(145px,1fr) minmax(0,2.6fr);align-items:start;gap:10px 14px;padding-top:11px;border-top:1px solid #dfe9e7}
+#queue #rows>.lead-memo-row>.memo-cell>*:only-child{grid-column:1/-1}
+#queue .customer-memo{margin:0}.customer-memo textarea{height:48px;min-height:48px}.customer-memo label{color:#314e50}
+#queue .memo-preview{box-shadow:none;border-color:#cedfdb}#queue .memo-preview strong{color:#264e4b}.inline-call-history{min-height:62px;max-height:205px}
+#queue .memo textarea{min-height:112px;border-color:#becfce}#queue .memo-actions{gap:5px}#queue .memo-actions .button{min-height:30px}
+#queue tbody .lead-gap{display:none}#queue .empty{display:block;background:#fff;border:1px solid var(--line);border-radius:10px}
+@media(max-width:1250px){#queue tbody .lead-row{grid-template-columns:minmax(0,1fr) minmax(102px,.3fr) minmax(110px,.33fr) minmax(125px,.33fr)}}
+@media(max-width:950px){#queue tbody .lead-row{grid-template-columns:repeat(3,minmax(0,1fr))}#queue #rows>.lead-row>.customer-cell{grid-column:1/-1}#queue #rows>.lead-row>.received-cell{grid-column:1;grid-row:2}#queue #rows>.lead-row>td:nth-child(n+3){grid-row:2}}
+@media(max-width:850px){aside{padding:10px 12px;gap:8px}.brand{width:fit-content;padding:4px 8px}.brand i{width:27px;height:27px;flex-basis:27px}.nav{overflow-x:auto;overflow-y:hidden}.nav button{padding:5px 8px}.top{padding:12px 14px}}
+@media(max-width:620px){#queue #rows>.lead-memo-row>.memo-cell{grid-template-columns:minmax(0,1fr)}#queue tbody .lead-row{padding:10px 11px}#queue #rows>.lead-memo-row{padding:0 11px 11px}.filter-panel{padding:11px}.filter-controls{grid-template-columns:repeat(2,minmax(0,1fr))}#queue #rows>.lead-row .receipt-clock{display:block;margin-left:0}}
 </style></head><body><div class="shell"><aside><div class="brand"><i aria-hidden="true">↗</i>차트 리드 영업관리</div><nav class="nav" aria-label="화면 선택"><button data-page="home" aria-current="page">대시보드</button><button data-page="queue">연락처 관리</button><button type="button" data-menu-cohort="today">오늘 신규</button><button type="button" data-menu-cohort="callback">재통화 예약</button></nav><div class="aside-foot" id="identity">영업팀 작업공간</div></aside><main>
 <header class="top"><div><div class="sub" id="date"></div><h1 id="heading">영업 대시보드</h1></div><div class="header-actions"><button class="new-badge" type="button" id="newBadge" hidden><span id="badgeLabel">신규 DB</span><strong id="badgeCount" aria-live="polite" aria-atomic="true">0</strong></button><button class="button" type="button" id="pushToggle" hidden>모바일 알림 켜기</button><button class="button" id="demo">샘플 보기</button> <button class="button primary" id="newLead" hidden>고객 직접 등록</button></div></header>
 <div id="banner" role="status" class="notice" hidden></div><section id="summary"><div class="hero"><div><h2 id="heroTitle">오늘의 영업 현황</h2><p>신규 신청부터 통화, MT4 사용과 탐지기 설치까지</p></div><span id="live" class="pill">연결 확인 중</span></div><div class="cards" id="cards"></div></section>

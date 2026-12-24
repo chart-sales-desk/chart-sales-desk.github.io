@@ -57,7 +57,7 @@
 }
 
 @media(max-width:1200px){#queue tbody .lead-gap{display:none}}
-.customer-memo{display:grid;gap:6px;margin:0 0 12px}.customer-memo textarea{min-height:72px}.customer-memo [role=status]{color:var(--muted)}.intake-memo{grid-column:1/-1}.intake-memo textarea{min-height:96px}.intake-note{white-space:pre-wrap;overflow-wrap:anywhere}.lead-source{margin-top:6px;font-size:12px}.lead-source.inbound{background:#d9f5ec;color:#075749}.lead-owner{margin-top:5px;color:var(--muted);font-size:13px}.filter-panel{margin:0 0 22px;padding:16px;background:#f4f7fc;border:1px solid #dbe4f0;border-radius:12px}.filter-panel h3{font-size:16px;margin:0 0 12px}.filter-controls{display:grid;grid-template-columns:minmax(175px,2fr) repeat(3,minmax(110px,1fr));gap:10px}.filter-controls label,.filter-dates label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted);min-width:0}.filter-controls select,.filter-dates input{width:100%;min-width:0}.filter-dates{margin:14px 0 0;padding:10px 0 0;border:0;border-top:1px solid #dbe4f0;min-width:0}.filter-dates legend{padding:0 8px 0 0;font-size:13px;font-weight:700}.filter-date-row{display:flex;align-items:end;flex-wrap:wrap;gap:10px}.filter-dates p{margin:7px 0 0;font-size:13px;color:var(--muted)}@media(max-width:760px){.filter-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-controls label:first-child{grid-column:1/-1}}@media(max-width:450px){.filter-date-row label{flex:1 1 115px}}
+.customer-memo{display:grid;gap:6px;margin:0 0 12px}.customer-memo textarea{min-height:50px;height:50px}.customer-memo [role=status]{color:var(--muted)}.intake-memo{grid-column:1/-1}.intake-memo textarea{min-height:96px}.intake-note{white-space:pre-wrap;overflow-wrap:anywhere}.lead-source{margin-top:6px;font-size:12px}.lead-source.inbound{background:#d9f5ec;color:#075749}.lead-owner{margin-top:5px;color:var(--muted);font-size:13px}.filter-panel{margin:0 0 22px;padding:16px;background:#f4f7fc;border:1px solid #dbe4f0;border-radius:12px}.filter-panel h3{font-size:16px;margin:0 0 12px}.filter-controls{display:grid;grid-template-columns:minmax(175px,2fr) repeat(3,minmax(110px,1fr));gap:10px}.filter-controls label,.filter-dates label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted);min-width:0}.filter-controls select,.filter-dates input{width:100%;min-width:0}.filter-dates{margin:14px 0 0;padding:10px 0 0;border:0;border-top:1px solid #dbe4f0;min-width:0}.filter-dates legend{padding:0 8px 0 0;font-size:13px;font-weight:700}.filter-date-row{display:flex;align-items:end;flex-wrap:wrap;gap:10px}.filter-dates p{margin:7px 0 0;font-size:13px;color:var(--muted)}@media(max-width:760px){.filter-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-controls label:first-child{grid-column:1/-1}}@media(max-width:450px){.filter-date-row label{flex:1 1 115px}}
 .receipt-presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px}.receipt-presets [aria-pressed=true]{background:#e6efff;border-color:var(--accent);color:#203e80}
 .filter-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.filter-heading h3{margin:0}
 @media(min-width:851px){.nav{min-height:0;overflow-y:auto}.nav button{padding-block:8px}}
@@ -74,12 +74,14 @@
  #rows>.lead-row:not(.notification-lead),
  #rows>.lead-memo-row:not(.notification-memo){background:var(--lead-card-background)}
 }
+.inline-call-history{min-height:145px;max-height:300px;overflow:auto;overscroll-behavior:contain;margin-top:6px}
+.inline-call-history p+p{border-top:1px solid var(--line);margin-top:9px;padding-top:9px}
 </style></head><body><div class="shell"><aside><div class="brand"><i aria-hidden="true">↗</i>차트 리드 영업관리</div><nav class="nav" aria-label="화면 선택"><button data-page="home" aria-current="page">대시보드</button><button data-page="queue">연락처 관리</button><button type="button" data-menu-cohort="today">오늘 신규</button><button type="button" data-menu-cohort="callback">재통화 예약</button></nav><div class="aside-foot" id="identity">영업팀 작업공간</div></aside><main>
 <header class="top"><div><div class="sub" id="date"></div><h1 id="heading">영업 대시보드</h1></div><div class="header-actions"><button class="new-badge" type="button" id="newBadge" hidden><span id="badgeLabel">신규 DB</span><strong id="badgeCount" aria-live="polite" aria-atomic="true">0</strong></button><button class="button" type="button" id="pushToggle" hidden>모바일 알림 켜기</button><button class="button" id="demo">샘플 보기</button> <button class="button primary" id="newLead" hidden>고객 직접 등록</button></div></header>
 <div id="banner" role="status" class="notice" hidden></div><section id="summary"><div class="hero"><div><h2 id="heroTitle">오늘의 영업 현황</h2><p>신규 신청부터 통화, MT4 사용과 탐지기 설치까지</p></div><span id="live" class="pill">연결 확인 중</span></div><div class="cards" id="cards"></div></section>
 <section class="panel" id="queue"><section class="filter-panel" aria-labelledby="filterHeading"><div class="filter-heading"><h3 id="filterHeading">고객 검색</h3><button class="button primary" id="runCustomerSearch" type="button">검색</button></div><div class="filter-controls"><label>이름·전화번호<input id="search" type="search" placeholder="이름 일부 또는 전화번호 뒷자리" aria-label="연락처 검색"></label><label>담당자<select id="owner" aria-label="담당자"><option value="">모든 담당자</option><option value="A">sun</option><option value="B">moon</option></select></label><label>통화상태<select id="filter" aria-label="통화상태"><option value="">전체</option></select></label><label>유입경로<select id="sourceFilter" aria-label="유입 경로"><option value="">전체</option><option>광고</option><option>인바운드</option><option>기타</option></select></label></div><fieldset class="filter-dates"><legend>DB 접수일 범위</legend><div class="receipt-presets" role="group" aria-label="빠른 접수일 선택"><button class="button" type="button" data-receipt-preset="today" aria-pressed="false">오늘</button><button class="button" type="button" data-receipt-preset="yesterday" aria-pressed="false">어제</button><button class="button" type="button" data-receipt-preset="week" aria-pressed="false">최근 7일</button></div><div class="filter-date-row"><label>시작일<input id="receiptStart" type="date" aria-describedby="receiptHelp"></label><label>종료일<input id="receiptEnd" type="date" aria-describedby="receiptHelp"></label><button id="clearReceiptDate" class="button" type="button" hidden>날짜 해제</button></div><p id="receiptHelp">선택한 시작일과 종료일을 포함해, 그 기간에 들어온 고객을 찾습니다.</p></fieldset></section><div class="section-head"><h2 id="queueHeading" tabindex="-1">고객 목록</h2><span id="count" class="pill"></span></div><div class="scroll"><table><thead><tr><th class="received-cell" scope="col">접수 일시</th><th class="customer-cell">신청자</th><th class="contact-cell">통화상태</th><th class="callback-cell">다음 연락</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel" id="team"><div class="section-head"><h2>담당자별 진행 현황</h2></div><div class="team" id="teamRows"></div></section>
-</main></div><dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="button" id="close">닫기</button></div><form id="form"></form></dialog><dialog id="customerHistory" aria-labelledby="customerHistoryTitle"><div class="dialog-head"><h2 id="customerHistoryTitle"></h2><button class="button" id="closeCustomerHistory" type="button">닫기</button></div><p class="muted" id="customerHistoryPhone"></p><ol class="customer-calls" id="customerCalls"></ol><button class="button" id="moreCustomerCalls" type="button" hidden>이전 기록 더 보기</button></dialog><div id="toast" class="toast" role="status"></div>
+</main></div><dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="button" id="close">닫기</button></div><form id="form"></form></dialog><div id="toast" class="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id);
 const stages=['신규 신청','교육영상 안내','교육영상 시청','가입완료','MT4 설치','입금 확인','MT4 사용','탐지기 설치 완료'];
@@ -361,9 +363,8 @@ function memoEditor(lead){
  const draft=canWrite?memoDrafts.get(lead.id):null;
  const latest=draft?draft.previous:latestCall(lead.id);
  const previous=latest?.note||leadNotes(lead).legacy;
- const time=latest?new Date(latest.occurred).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
  const id=esc(lead.id);
- const summary='<div class="memo-preview"><strong>마지막 통화내용</strong> <small>'+esc(time)+'</small><p>'+esc(previous||'아직 통화 기록이 없습니다.')+'</p></div>';
+ const summary='<div class="memo-preview"><strong>통화내용</strong><div class="inline-call-history" data-inline-history="'+id+'" tabindex="0" aria-label="'+esc(lead.name)+' 통화내용"><p>'+esc(previous||'아직 통화 기록이 없습니다.')+'</p></div></div>';
  if(!canWrite)return summary;
  const resultActions='<button type="button" class="button primary" data-call-complete="'+id+'">통화완료</button><button type="button" class="button" data-missed="'+id+'">부재</button><button type="button" class="button" data-invalid="'+id+'">불량</button>';
  const missedEvent=lead.contact==='부재'&&state.events.find(event=>event.lead_id===lead.id&&event.summary.split(' · ').includes('통화 부재'));
@@ -374,43 +375,52 @@ function memoEditor(lead){
   return '<div class="memo" data-memo="'+id+'"><label>통화내용<textarea maxlength="3000" aria-label="'+esc(lead.name)+' 통화내용" placeholder="통화 내용을 입력하세요"></textarea></label>'+'<div class="memo-actions">' + resultActions+callbackButton+'<small role="status"></small></div></div>';
  }
  if(!draft)return '<div class="memo">'+summary+'<div class="memo-actions">' + '<button type="button" class="button primary" data-new-call="'+id+'">새 통화내용</button>'+(latest?'<button type="button" class="button" data-edit-call="'+id+'">수정</button>':'')+(lead.contact==='신규'||lead.contact==='부재'?resultActions:'')+restoreButton+callbackButton+signupButton+'</div></div>';
- const label=draft.mode==='edit'?'마지막 통화내용 수정':'새 통화내용';
+ const label=draft.mode==='edit'?'통화내용 수정':'새 통화내용';
  return '<div class="memo" data-memo="'+id+'">'+(draft.mode==='new'&&previous?summary:'')+'<label>'+label+'<textarea maxlength="3000" aria-label="'+esc(lead.name)+' '+label+'" placeholder="통화 내용을 입력하세요">'+esc(draft.note)+'</textarea></label>'+'<div class="memo-actions">' + '<small role="status">'+esc(draft.status)+'</small>'+resultActions+'<button type="button" class="button" data-close-call="'+id+'">입력 닫기</button>'+callbackButton+'</div></div>';
 }
-let customerHistory;
-async function loadCustomerHistory(selection,append=false){
- const more=$('moreCustomerCalls');
- more.disabled=true;
- try{
-  const params=new URLSearchParams({mode:'all',leadId:selection.lead.id});
-  if(append&&selection.next)params.set('before',selection.next);
-  const result=demo?{
-   notes:(state.notes||[]).filter(entry=>entry.lead_id===selection.lead.id&&entry.note).sort((a,b)=>b.occurred.localeCompare(a.occurred)||b.id.localeCompare(a.id)),
-   next:null
-  }:await api('call-history?'+params);
-  if(customerHistory!==selection)return;
-  selection.notes=append?[...selection.notes,...result.notes]:result.notes;
-  selection.next=result.next;
-  $('customerCalls').innerHTML=selection.notes.map(entry=>
-   '<li><div><time>'+esc(new Date(entry.occurred).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}))+'</time> · '+esc(ownerName(entry.actor))+'</div><p class="call-text">'+esc(entry.note)+'</p></li>'
-  ).join('')||'<li class="muted">저장된 통화내역이 없습니다.</li>';
-  more.hidden=!selection.next;
- }catch(error){
-  if(customerHistory===selection)$('customerCalls').textContent=error.message;
- }finally{
-  if(customerHistory===selection)more.disabled=false;
+const inlineHistoryCache=new Map();
+const inlineHistoryObserver=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  if(!entry.isIntersecting)continue;
+  inlineHistoryObserver.unobserve(entry.target);
+  void fillInlineHistory(entry.target);
  }
-}
-function openCustomerHistory(id){
- const lead=state.leads.find(item=>item.id===id);
+},{rootMargin:'160px'});
+async function fillInlineHistory(box){
+ const id=box.dataset.inlineHistory, lead=state.leads.find(item=>item.id===id);
  if(!lead)return;
- customerHistory={lead,notes:[],next:null};
- $('customerHistoryTitle').textContent=lead.name+' 통화내역';
- $('customerHistoryPhone').textContent=lead.phone;
- $('customerCalls').textContent='통화내역을 불러오는 중입니다.';
- $('moreCustomerCalls').hidden=true;
- $('customerHistory').showModal();
- loadCustomerHistory(customerHistory);
+ const sampleMode=demo;
+ const latest=latestCall(id);
+ const version=JSON.stringify([latest?.id,latest?.updated,leadNotes(lead).legacy]);
+ let cached=inlineHistoryCache.get(id);
+ if(!cached||cached.version!==version){
+  const pending=(async()=>{
+   if(sampleMode)return state.notes.filter(item=>item.lead_id===id).map(item=>item.note);
+   const notes=[];
+   const params=new URLSearchParams({mode:'all',leadId:id});
+   let cursor;
+   do{
+    const result=await api('call-history?'+params);
+    notes.push(...result.notes.map(item=>item.note));
+    cursor=result.next;
+    if(cursor)params.set('before',cursor);
+   }while(cursor);
+   return notes;
+  })();
+  cached={version,pending};
+  inlineHistoryCache.set(id,cached);
+ }
+ try{
+  const notes=await cached.pending;
+  if(!box.isConnected||demo!==sampleMode||inlineHistoryCache.get(id)!==cached)return;
+  const legacy=leadNotes(lead).legacy;
+  const contents=[...notes.filter(Boolean)];
+  if(legacy&&!contents.includes(legacy))contents.push(legacy);
+  box.innerHTML=(contents.length?contents:['아직 통화 기록이 없습니다.']).map(note=>'<p>'+esc(note)+'</p>').join('');
+ }catch(error){
+  if(inlineHistoryCache.get(id)===cached)inlineHistoryCache.delete(id);
+  if(box.isConnected)box.innerHTML+='<p class="muted">이전 통화내용을 불러오지 못했습니다.</p>';
+ }
 }
 let appBadgeCount;
 function syncAppBadge(count){
@@ -466,8 +476,10 @@ function render(forceRows=false){
  const items=source.filter(l=>(!sourceFilter||leadSource(l)===sourceFilter)&&(!receiptStart||dayOf(l.received)>=receiptStart)&&(!receiptEnd||dayOf(l.received)<=receiptEnd)&&matchesCustomerQuery(l,query)&&(!$('owner').value||l.owner===$('owner').value)&&(!$('filter').value||callStatus(l)===$('filter').value)).sort((a,b)=>selectedCohort==='callback'?a.callback.localeCompare(b.callback)||b.received.localeCompare(a.received):b.received.localeCompare(a.received));
  $('count').textContent=items.length+'명';
  if(forceRows||!$('rows').contains(document.activeElement)||!document.activeElement.closest('.memo,.customer-memo')){
- $('rows').innerHTML=items.map(l=>{const origin=leadSource(l);const highlighted=l.id===notificationLeadId;return '<tr class="lead-row'+(highlighted?' notification-lead':'')+'"'+'><td class="received-cell" data-label="접수 일시"><time datetime="'+esc(l.received)+'">'+esc(dayOf(l.received))+'<span class="receipt-clock">'+esc(receiptClock.format(new Date(l.received)))+'</span></time></td><td class="customer-cell"><div class="customer-name"><strong>'+esc(l.name)+'</strong>'+(l.contact==='신규'&&Object.hasOwn(ownerIds,l.owner)?'<span class="pill" data-new-assignment aria-label="신규 배정 '+l.owner+'">'+l.owner+'</span>':'')+(state.role==='admin'||state.role===l.owner?'<button class="button" type="button" data-edit-name="'+esc(l.id)+'" aria-label="'+esc(l.name)+' 이름 수정">이름 수정</button>':'')+'<button class="button" type="button" data-customer-history="'+esc(l.id)+'" aria-label="'+esc(l.name)+' 통화내역">통화내역</button></div>'+(demo?esc(l.phone):'<a href="tel:'+esc(l.phone.replace(/[^+\d]/g,''))+'">'+esc(l.phone)+'</a>')+'<div class="lead-owner">담당 '+(state.role==='admin'?'<select aria-label="'+esc(l.name)+' 담당자" data-lead-owner="'+esc(l.id)+'">'+Object.keys(ownerIds).map(owner=>'<option value="'+owner+'"'+(owner===l.owner?' selected':'')+'>'+esc(ownerName(owner))+'</option>').join('')+'</select>':esc(ownerName(l.owner)))+'</div><span class="pill lead-source'+(origin==="인바운드"?" inbound":"")+'" aria-label="유입 경로 '+origin+'">'+origin+'</span></td>'+'<td data-label="통화상태">'+(state.role==='admin'||state.role===l.owner?'<select aria-label="'+esc(l.name)+' 통화상태" data-call-status="'+esc(l.id)+'">'+opts([...new Set([callStatus(l),...callStatuses])],callStatus(l))+'</select>':esc(callStatus(l)))+'</td><td class="callback-cell" data-label="다음 연락">'+esc(l.callback?.replace('T',' ')||'—')+(l.callback&&l.callback<=now?'<span class="pill urgent callback-due">재통화 시간 도래</span>':'')+'</td></tr><tr class="lead-memo-row'+(highlighted?' notification-memo':'')+'"><td class="memo-cell" colspan="'+columns+'">'+customerMemoEditor(l)+memoEditor(l)+'</td></tr>';}).join('<tr class="lead-gap" aria-hidden="true"><td colspan="'+columns+'"></td></tr>')||'<tr><td colspan="'+columns+'" class="empty">표시할 연락처가 없습니다.</td></tr>';
+ $('rows').innerHTML=items.map(l=>{const origin=leadSource(l);const highlighted=l.id===notificationLeadId;return '<tr class="lead-row'+(highlighted?' notification-lead':'')+'"'+'><td class="received-cell" data-label="접수 일시"><time datetime="'+esc(l.received)+'">'+esc(dayOf(l.received))+'<span class="receipt-clock">'+esc(receiptClock.format(new Date(l.received)))+'</span></time></td><td class="customer-cell"><div class="customer-name"><strong>'+esc(l.name)+'</strong>'+(l.contact==='신규'&&Object.hasOwn(ownerIds,l.owner)?'<span class="pill" data-new-assignment aria-label="신규 배정 '+l.owner+'">'+l.owner+'</span>':'')+(state.role==='admin'||state.role===l.owner?'<button class="button" type="button" data-edit-name="'+esc(l.id)+'" aria-label="'+esc(l.name)+' 이름 수정">이름 수정</button>':'')+'</div>'+(demo?esc(l.phone):'<a href="tel:'+esc(l.phone.replace(/[^+\d]/g,''))+'">'+esc(l.phone)+'</a>')+'<div class="lead-owner">담당 '+(state.role==='admin'?'<select aria-label="'+esc(l.name)+' 담당자" data-lead-owner="'+esc(l.id)+'">'+Object.keys(ownerIds).map(owner=>'<option value="'+owner+'"'+(owner===l.owner?' selected':'')+'>'+esc(ownerName(owner))+'</option>').join('')+'</select>':esc(ownerName(l.owner)))+'</div><span class="pill lead-source'+(origin==="인바운드"?" inbound":"")+'" aria-label="유입 경로 '+origin+'">'+origin+'</span></td>'+'<td data-label="통화상태">'+(state.role==='admin'||state.role===l.owner?'<select aria-label="'+esc(l.name)+' 통화상태" data-call-status="'+esc(l.id)+'">'+opts([...new Set([callStatus(l),...callStatuses])],callStatus(l))+'</select>':esc(callStatus(l)))+'</td><td class="callback-cell" data-label="다음 연락">'+esc(l.callback?.replace('T',' ')||'—')+(l.callback&&l.callback<=now?'<span class="pill urgent callback-due">재통화 시간 도래</span>':'')+'</td></tr><tr class="lead-memo-row'+(highlighted?' notification-memo':'')+'"><td class="memo-cell" colspan="'+columns+'">'+customerMemoEditor(l)+memoEditor(l)+'</td></tr>';}).join('<tr class="lead-gap" aria-hidden="true"><td colspan="'+columns+'"></td></tr>')||'<tr><td colspan="'+columns+'" class="empty">표시할 연락처가 없습니다.</td></tr>';
  }
+ inlineHistoryObserver.disconnect();
+ for(const box of $('rows').querySelectorAll('[data-inline-history]'))inlineHistoryObserver.observe(box);
  if(notificationLeadId&&!notificationLeadScrolled){
   const target=$('rows').querySelector('.notification-lead');
   if(target){
@@ -777,6 +789,10 @@ async function saveMemo(id){
   if(draft.mode==='edit')state.latestNotes=(state.latestNotes||[]).filter(item=>item.id!==entry.id);
   draft.status=draft.dirty?'저장 대기':'자동 저장됨';
   memoStatus(id,draft.status);
+  inlineHistoryCache.delete(id);
+  for(const box of $('rows').querySelectorAll('[data-inline-history]')){
+   if(box.dataset.inlineHistory===id)void fillInlineHistory(box);
+  }
  }catch(error){
   draft.dirty=true;draft.status=error.message+' 다시 입력하면 재시도합니다.';memoStatus(id,draft.status);show(error.message);
   return;
@@ -807,16 +823,13 @@ function confirmContactChange(id,action,explicitStatus){
  dialog.showModal();
  cancel.focus();
 }
-document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;if(button.dataset.page){clearNotificationLead();selectedCohort='';navigate(button.dataset.page);}if(button.dataset.cohort)selectCohort(button.dataset.cohort);if(button.dataset.menuCohort)selectCohort(button.dataset.menuCohort,true);if(button.dataset.openCallback)toggleCallback(button);if(button.dataset.invalid)confirmContactChange(button.dataset.invalid,'종료');if(button.dataset.signup)updateLead(button.dataset.signup,{stage:'가입완료'}).then(()=>{render(true);show('가입만완료로 기록했습니다.');}).catch(error=>show(error.message));if(button.dataset.callComplete)confirmContactChange(button.dataset.callComplete,'연결');if(button.dataset.missed)confirmContactChange(button.dataset.missed,'부재');if(button.dataset.restoreMissed)confirmContactChange(button.dataset.restoreMissed,'restore');if(button.dataset.editName)openNameEditor(button.dataset.editName);if(button.dataset.customerHistory)openCustomerHistory(button.dataset.customerHistory);if(button.dataset.newCall)openCall(button.dataset.newCall,'new');if(button.dataset.editCall)openCall(button.dataset.editCall,'edit');if(button.dataset.closeCall)closeCall(button.dataset.closeCall);});
+document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;if(button.dataset.page){clearNotificationLead();selectedCohort='';navigate(button.dataset.page);}if(button.dataset.cohort)selectCohort(button.dataset.cohort);if(button.dataset.menuCohort)selectCohort(button.dataset.menuCohort,true);if(button.dataset.openCallback)toggleCallback(button);if(button.dataset.invalid)confirmContactChange(button.dataset.invalid,'종료');if(button.dataset.signup)updateLead(button.dataset.signup,{stage:'가입완료'}).then(()=>{render(true);show('가입만완료로 기록했습니다.');}).catch(error=>show(error.message));if(button.dataset.callComplete)confirmContactChange(button.dataset.callComplete,'연결');if(button.dataset.missed)confirmContactChange(button.dataset.missed,'부재');if(button.dataset.restoreMissed)confirmContactChange(button.dataset.restoreMissed,'restore');if(button.dataset.editName)openNameEditor(button.dataset.editName);if(button.dataset.newCall)openCall(button.dataset.newCall,'new');if(button.dataset.editCall)openCall(button.dataset.editCall,'edit');if(button.dataset.closeCall)closeCall(button.dataset.closeCall);});
 $('newBadge').onclick=()=>selectCohort('today',true);
 $('close').onclick=()=>$('dialog').close();
-$('closeCustomerHistory').onclick=()=>$('customerHistory').close();
-$('customerHistory').addEventListener('close',()=>{customerHistory=null;});
-$('moreCustomerCalls').onclick=()=>{if(customerHistory)loadCustomerHistory(customerHistory,true);};
 $('newLead').onclick=openIntake;
 $('demo').onclick=()=>{
  if([...customerMemoDrafts.values()].some(draft=>draft.dirty||draft.saving)){show('고객 메모 저장 상태를 확인해 주세요.');return;}
- customerMemoDrafts.clear();
+ customerMemoDrafts.clear();inlineHistoryCache.clear();
  demo=!demo;selectedCohort='';memoDrafts.clear();$('demo').textContent=demo?'실제 데이터로 돌아가기':'샘플 보기';loaded=false;$('search').value='';$('receiptStart').value=$('receiptEnd').value='';
  if(demo){state={leads:structuredClone(sample),events:[],notes:sample.filter(l=>l.note).map((l,i)=>({id:'sample-call-'+i,lead_id:l.id,name:l.name,phone:l.phone,owner:l.owner,actor:l.owner,note:l.note,occurred:l.received,updated:l.received,day:dayOf(l.received)})),performance:[],role:'admin',day:today()};$('banner').textContent='샘플 데이터 · 이 화면에서 저장한 내용은 실제 영업 기록에 반영되지 않습니다.';$('banner').hidden=false;$('live').textContent='샘플 모드';}
  else{state={leads:[],events:[],notes:[],performance:[],role:'',day:today()};$('banner').hidden=true;refresh();}

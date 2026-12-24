@@ -4,11 +4,10 @@
 #queue table{table-layout:fixed;white-space:normal}
 #queue th,#queue td{vertical-align:top;padding:14px 10px}
 #queue th.received-cell{width:15%}
-#queue th.customer-cell{width:32%}
-#queue th.priority-cell{width:13%}
+#queue th.customer-cell{width:35%}
 #queue th.contact-cell{width:24%}
 #queue td[data-label="통화상태"] select{max-width:100%}
-#queue th.callback-cell{width:16%}
+#queue th.callback-cell{width:26%}
 #queue .customer-name{overflow-wrap:anywhere}
 #queue .received-cell time{font-variant-numeric:tabular-nums}
 #queue .receipt-clock{display:block;margin-top:2px;color:var(--muted)}
@@ -21,6 +20,7 @@
 #queue .memo-actions{gap:8px}
 #queue .memo-actions .button{padding:7px 10px}
 #queue .callback-cell{overflow-wrap:anywhere}
+#queue .callback-due{margin:2px 0 2px 6px;font-size:12px}
 @media(max-width:1200px){
  #queue table,#queue tbody{display:block;width:100%}
  #queue thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -77,7 +77,7 @@
 </style></head><body><div class="shell"><aside><div class="brand"><i aria-hidden="true">↗</i>차트 리드 영업관리</div><nav class="nav" aria-label="화면 선택"><button data-page="home" aria-current="page">대시보드</button><button data-page="queue">연락처 관리</button><button type="button" data-menu-cohort="today">오늘 신규</button><button type="button" data-menu-cohort="callback">재통화 예약</button></nav><div class="aside-foot" id="identity">영업팀 작업공간</div></aside><main>
 <header class="top"><div><div class="sub" id="date"></div><h1 id="heading">영업 대시보드</h1></div><div class="header-actions"><button class="new-badge" type="button" id="newBadge" hidden><span id="badgeLabel">신규 DB</span><strong id="badgeCount" aria-live="polite" aria-atomic="true">0</strong></button><button class="button" type="button" id="pushToggle" hidden>모바일 알림 켜기</button><button class="button" id="demo">샘플 보기</button> <button class="button primary" id="newLead" hidden>고객 직접 등록</button></div></header>
 <div id="banner" role="status" class="notice" hidden></div><section id="summary"><div class="hero"><div><h2 id="heroTitle">오늘의 영업 현황</h2><p>신규 신청부터 통화, MT4 사용과 탐지기 설치까지</p></div><span id="live" class="pill">연결 확인 중</span></div><div class="cards" id="cards"></div></section>
-<section class="panel" id="queue"><section class="filter-panel" aria-labelledby="filterHeading"><div class="filter-heading"><h3 id="filterHeading">고객 검색</h3><button class="button primary" id="runCustomerSearch" type="button">검색</button></div><div class="filter-controls"><label>이름·전화번호<input id="search" type="search" placeholder="이름 또는 전화번호" aria-label="연락처 검색"></label><label>담당자<select id="owner" aria-label="담당자"><option value="">모든 담당자</option><option value="A">sun</option><option value="B">moon</option></select></label><label>통화상태<select id="filter" aria-label="통화상태"><option value="">전체</option></select></label><label>유입경로<select id="sourceFilter" aria-label="유입 경로"><option value="">전체</option><option>광고</option><option>인바운드</option><option>기타</option></select></label></div><fieldset class="filter-dates"><legend>DB 접수일 범위</legend><div class="receipt-presets" role="group" aria-label="빠른 접수일 선택"><button class="button" type="button" data-receipt-preset="today" aria-pressed="false">오늘</button><button class="button" type="button" data-receipt-preset="yesterday" aria-pressed="false">어제</button><button class="button" type="button" data-receipt-preset="week" aria-pressed="false">최근 7일</button></div><div class="filter-date-row"><label>시작일<input id="receiptStart" type="date" aria-describedby="receiptHelp"></label><label>종료일<input id="receiptEnd" type="date" aria-describedby="receiptHelp"></label><button id="clearReceiptDate" class="button" type="button" hidden>날짜 해제</button></div><p id="receiptHelp">선택한 시작일과 종료일을 포함해, 그 기간에 들어온 고객을 찾습니다.</p></fieldset></section><div class="section-head"><h2 id="queueHeading" tabindex="-1">우선 전화 목록</h2><span id="count" class="pill"></span></div><div class="scroll"><table><thead><tr><th class="received-cell" scope="col">접수 일시</th><th class="customer-cell">신청자</th><th id="priorityColumn" class="priority-cell">우선순위</th><th class="contact-cell">통화상태</th><th class="callback-cell">다음 연락</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel" id="queue"><section class="filter-panel" aria-labelledby="filterHeading"><div class="filter-heading"><h3 id="filterHeading">고객 검색</h3><button class="button primary" id="runCustomerSearch" type="button">검색</button></div><div class="filter-controls"><label>이름·전화번호<input id="search" type="search" placeholder="이름 또는 전화번호" aria-label="연락처 검색"></label><label>담당자<select id="owner" aria-label="담당자"><option value="">모든 담당자</option><option value="A">sun</option><option value="B">moon</option></select></label><label>통화상태<select id="filter" aria-label="통화상태"><option value="">전체</option></select></label><label>유입경로<select id="sourceFilter" aria-label="유입 경로"><option value="">전체</option><option>광고</option><option>인바운드</option><option>기타</option></select></label></div><fieldset class="filter-dates"><legend>DB 접수일 범위</legend><div class="receipt-presets" role="group" aria-label="빠른 접수일 선택"><button class="button" type="button" data-receipt-preset="today" aria-pressed="false">오늘</button><button class="button" type="button" data-receipt-preset="yesterday" aria-pressed="false">어제</button><button class="button" type="button" data-receipt-preset="week" aria-pressed="false">최근 7일</button></div><div class="filter-date-row"><label>시작일<input id="receiptStart" type="date" aria-describedby="receiptHelp"></label><label>종료일<input id="receiptEnd" type="date" aria-describedby="receiptHelp"></label><button id="clearReceiptDate" class="button" type="button" hidden>날짜 해제</button></div><p id="receiptHelp">선택한 시작일과 종료일을 포함해, 그 기간에 들어온 고객을 찾습니다.</p></fieldset></section><div class="section-head"><h2 id="queueHeading" tabindex="-1">고객 목록</h2><span id="count" class="pill"></span></div><div class="scroll"><table><thead><tr><th class="received-cell" scope="col">접수 일시</th><th class="customer-cell">신청자</th><th class="contact-cell">통화상태</th><th class="callback-cell">다음 연락</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel" id="team"><div class="section-head"><h2>담당자별 진행 현황</h2></div><div class="team" id="teamRows"></div></section>
 </main></div><dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="button" id="close">닫기</button></div><form id="form"></form></dialog><dialog id="customerHistory" aria-labelledby="customerHistoryTitle"><div class="dialog-head"><h2 id="customerHistoryTitle"></h2><button class="button" id="closeCustomerHistory" type="button">닫기</button></div><p class="muted" id="customerHistoryPhone"></p><ol class="customer-calls" id="customerCalls"></ol><button class="button" id="moreCustomerCalls" type="button" hidden>이전 기록 더 보기</button></dialog><div id="toast" class="toast" role="status"></div>
 <script>
@@ -146,24 +146,6 @@ function salesStatus(lead){
 }
 function isProspect(l){
  return l.contact!=='종료'&&!includes(l,'입금 확인');
-}
-function priority(l,now=localNow()){
- if(l.contact==='종료')return [9,'불량'];
- const status=callStatus(l);
- const interestRank={'가망':1,'관심도 중':4,'관심도 하':5}[status];
- if(interestRank!==undefined){
-  if(l.callback)return l.callback<=now?[0,'재통화 시간 도래']:[7,'재통화 예정'];
-  return [interestRank,status];
- }
- if(l.stage==='탐지기 설치 완료')return [9,'완료'];
- if(!isProspect(l))return [8,'입금완료'];
- if(l.callback)return l.callback<=now?[0,'재통화 시간 도래']:[7,'재통화 예정'];
- if(reached(l)&&l.intent==='높음')return [1,'관심_상'];
- if(l.stage==='가입완료')return [2,'가입만완료'];
- if(l.contact==='신규')return [3,'첫 통화'];
- if(reached(l)&&l.intent==='보통')return [4,'관심_중'];
- if(reached(l)&&l.intent==='낮음')return [5,'관심_하'];
- return [6,'후속 연락'];
 }
 const leadSource=lead=>lead.external_id?'광고':sourceTypes.includes(directDetails(lead).source)?directDetails(lead).source:'인바운드';
 const sample=[
@@ -448,10 +430,8 @@ function render(forceRows=false){
  $('newLead').hidden=state.role!=='admin';
  $('summary').hidden=page!=='home';$('team').hidden=page!=='home'||!['admin','A'].includes(state.role);
  const cohort=cohorts[selectedCohort];
- const showPriority=selectedCohort!=='today';
- const columns=showPriority?5:4;
- $('priorityColumn').hidden=!showPriority;
- $('queueHeading').textContent=cohort?.label||(page==='home'?'우선 전화 목록':'연락처 관리');
+ const columns=4;
+ $('queueHeading').textContent=cohort?.label||(page==='home'?'고객 목록':'연락처 관리');
  const now=localNow();
  const pending=all.filter(cohorts.today.matches).length;
  $('cards').innerHTML=Object.entries(cohorts).map(([key,item])=>'<button type="button" class="card cohort" data-cohort="'+key+'" aria-pressed="'+(selectedCohort===key)+'"><span>'+item.label+'</span><strong>'+(key==='today'?pending:all.filter(item.matches).length)+'건</strong></button>').join('');
@@ -473,7 +453,7 @@ function render(forceRows=false){
  const items=source.filter(l=>(!sourceFilter||leadSource(l)===sourceFilter)&&(!receiptStart||dayOf(l.received)>=receiptStart)&&(!receiptEnd||dayOf(l.received)<=receiptEnd)&&(!query||[l.name,l.phone].join(' ').toLowerCase().includes(query)||(phoneQuery.length>=3&&l.phone.replace(/\D/g,'').includes(phoneQuery)))&&(!$('owner').value||l.owner===$('owner').value)&&(!$('filter').value||callStatus(l)===$('filter').value)).sort((a,b)=>selectedCohort==='callback'?a.callback.localeCompare(b.callback)||b.received.localeCompare(a.received):b.received.localeCompare(a.received));
  $('count').textContent=items.length+'명';
  if(forceRows||!$('rows').contains(document.activeElement)||!document.activeElement.closest('.memo,.customer-memo')){
- $('rows').innerHTML=items.map(l=>{const [rank,label]=priority(l,now);const origin=leadSource(l);const highlighted=l.id===notificationLeadId;return '<tr class="lead-row'+(highlighted?' notification-lead':'')+'"'+'><td class="received-cell" data-label="접수 일시"><time datetime="'+esc(l.received)+'">'+esc(dayOf(l.received))+'<span class="receipt-clock">'+esc(receiptClock.format(new Date(l.received)))+'</span></time></td><td class="customer-cell"><div class="customer-name"><strong>'+esc(l.name)+'</strong>'+(l.contact==='신규'&&Object.hasOwn(ownerIds,l.owner)?'<span class="pill" data-new-assignment aria-label="신규 배정 '+l.owner+'">'+l.owner+'</span>':'')+'<button class="button" type="button" data-customer-history="'+esc(l.id)+'" aria-label="'+esc(l.name)+' 통화내역">통화내역</button></div>'+(demo?esc(l.phone):'<a href="tel:'+esc(l.phone.replace(/[^+\d]/g,''))+'">'+esc(l.phone)+'</a>')+'<div class="lead-owner">담당 '+(state.role==='admin'?'<select aria-label="'+esc(l.name)+' 담당자" data-lead-owner="'+esc(l.id)+'">'+Object.keys(ownerIds).map(owner=>'<option value="'+owner+'"'+(owner===l.owner?' selected':'')+'>'+esc(ownerName(owner))+'</option>').join('')+'</select>':esc(ownerName(l.owner)))+'</div><span class="pill lead-source'+(origin==="인바운드"?" inbound":"")+'" aria-label="유입 경로 '+origin+'">'+origin+'</span></td>'+(showPriority?'<td data-label="우선순위"><span class="pill '+(rank<2?'urgent':rank<=3?'good':'')+'">'+label+'</span></td>':'')+'<td data-label="통화상태">'+(state.role==='admin'||state.role===l.owner?'<select aria-label="'+esc(l.name)+' 통화상태" data-call-status="'+esc(l.id)+'">'+opts([...new Set([callStatus(l),...callStatuses])],callStatus(l))+'</select>':esc(callStatus(l)))+'</td><td class="callback-cell" data-label="다음 연락">'+esc(l.callback.replace('T',' ')||'—')+'</td></tr><tr class="lead-memo-row'+(highlighted?' notification-memo':'')+'"><td class="memo-cell" colspan="'+columns+'">'+customerMemoEditor(l)+memoEditor(l)+'</td></tr>';}).join('<tr class="lead-gap" aria-hidden="true"><td colspan="'+columns+'"></td></tr>')||'<tr><td colspan="'+columns+'" class="empty">표시할 연락처가 없습니다.</td></tr>';
+ $('rows').innerHTML=items.map(l=>{const origin=leadSource(l);const highlighted=l.id===notificationLeadId;return '<tr class="lead-row'+(highlighted?' notification-lead':'')+'"'+'><td class="received-cell" data-label="접수 일시"><time datetime="'+esc(l.received)+'">'+esc(dayOf(l.received))+'<span class="receipt-clock">'+esc(receiptClock.format(new Date(l.received)))+'</span></time></td><td class="customer-cell"><div class="customer-name"><strong>'+esc(l.name)+'</strong>'+(l.contact==='신규'&&Object.hasOwn(ownerIds,l.owner)?'<span class="pill" data-new-assignment aria-label="신규 배정 '+l.owner+'">'+l.owner+'</span>':'')+'<button class="button" type="button" data-customer-history="'+esc(l.id)+'" aria-label="'+esc(l.name)+' 통화내역">통화내역</button></div>'+(demo?esc(l.phone):'<a href="tel:'+esc(l.phone.replace(/[^+\d]/g,''))+'">'+esc(l.phone)+'</a>')+'<div class="lead-owner">담당 '+(state.role==='admin'?'<select aria-label="'+esc(l.name)+' 담당자" data-lead-owner="'+esc(l.id)+'">'+Object.keys(ownerIds).map(owner=>'<option value="'+owner+'"'+(owner===l.owner?' selected':'')+'>'+esc(ownerName(owner))+'</option>').join('')+'</select>':esc(ownerName(l.owner)))+'</div><span class="pill lead-source'+(origin==="인바운드"?" inbound":"")+'" aria-label="유입 경로 '+origin+'">'+origin+'</span></td>'+'<td data-label="통화상태">'+(state.role==='admin'||state.role===l.owner?'<select aria-label="'+esc(l.name)+' 통화상태" data-call-status="'+esc(l.id)+'">'+opts([...new Set([callStatus(l),...callStatuses])],callStatus(l))+'</select>':esc(callStatus(l)))+'</td><td class="callback-cell" data-label="다음 연락">'+esc(l.callback?.replace('T',' ')||'—')+(l.callback&&l.callback<=now?'<span class="pill urgent callback-due">재통화 시간 도래</span>':'')+'</td></tr><tr class="lead-memo-row'+(highlighted?' notification-memo':'')+'"><td class="memo-cell" colspan="'+columns+'">'+customerMemoEditor(l)+memoEditor(l)+'</td></tr>';}).join('<tr class="lead-gap" aria-hidden="true"><td colspan="'+columns+'"></td></tr>')||'<tr><td colspan="'+columns+'" class="empty">표시할 연락처가 없습니다.</td></tr>';
  }
  if(notificationLeadId&&!notificationLeadScrolled){
   const target=$('rows').querySelector('.notification-lead');

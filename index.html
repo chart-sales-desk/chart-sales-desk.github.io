@@ -433,7 +433,8 @@ async function refresh(){
   lead.originalName=lead.name;
   lead.name=leadNotes(lead).displayName||lead.name;
  }
- state=next;loaded=true;$('banner').hidden=true;$('live').textContent='자동 새로고침 · 4초';render();
+ state=next;loaded=true;$('banner').hidden=true;$('live').textContent='자동 새로고침 · 4초';
+ if(!$('dialog').open||!$('form').elements.namedItem('name'))render();
  }catch(e){$('live').textContent='연결 확인 필요';$('banner').hidden=false;$('banner').textContent=e.message;}
 }
 function navigate(dest){
@@ -686,11 +687,22 @@ function openIntake(){
   ?'<label>담당자<select name="owner"><option value="A">'+esc(ownerName('A'))+'</option><option value="B">'+esc(ownerName('B'))+'</option></select></label>'
   :'';
  const field=(label,name,type='text',extra='')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" '+extra+'></label>';
- form.innerHTML='<div class="fields">'+field('이름','name','text','required maxlength="100"')+field('전화번호','phone','tel','required maxlength="40"')+'<label>통화상태<select name="callStatus">'+opts(['신규',...callStatuses],'신규')+'</select></label><label>유입경로<select name="source">'+opts(sourceTypes,'인바운드')+'</select></label>'+field('접수 일시 (한국시간)','receivedAt','datetime-local')+ownerField+'<label class="intake-memo">고객 메모<textarea name="campaign" maxlength="100" placeholder="고객 메모를 입력하세요"></textarea></label><label class="intake-memo">통화내용<textarea name="callNote" maxlength="3000" placeholder="통화 내용을 입력하세요"></textarea></label></div><div id="error" class="error" role="alert"></div><button class="button primary" type="submit">저장</button>';
+ form.innerHTML='<div class="fields">'+field('이름','name','text','required maxlength="100" lang="ko" autocomplete="off" autocapitalize="none" spellcheck="false"')+field('전화번호','phone','tel','required maxlength="40"')+'<label>통화상태<select name="callStatus">'+opts(['신규',...callStatuses],'신규')+'</select></label><label>유입경로<select name="source">'+opts(sourceTypes,'인바운드')+'</select></label>'+field('접수 일시 (한국시간)','receivedAt','datetime-local')+ownerField+'<label class="intake-memo">고객 메모<textarea name="campaign" maxlength="100" placeholder="고객 메모를 입력하세요"></textarea></label><label class="intake-memo">통화내용<textarea name="callNote" maxlength="3000" placeholder="통화 내용을 입력하세요"></textarea></label></div><div id="error" class="error" role="alert"></div><button class="button primary" type="submit">저장</button>';
  let registered, callNoteId=crypto.randomUUID();
+ const nameInput=form.elements.namedItem('name');
+ let composingName=false, imeEnter=false;
+ nameInput.addEventListener('compositionstart',()=>{composingName=true;});
+ nameInput.addEventListener('compositionend',()=>{composingName=false;});
+ nameInput.addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&(composingName||event.isComposing||event.keyCode===229)){
+   imeEnter=true;
+   setTimeout(()=>{imeEnter=false;},0);
+  }
+ });
  form.elements.receivedAt.value=localNow();
  form.onsubmit=async e=>{
   e.preventDefault();
+  if(composingName||imeEnter)return;
   const b=Object.fromEntries(new FormData(form)),submit=form.querySelector('[type=submit]');
   submit.disabled=true;
   if(b.receivedAt)b.receivedAt=new Date(b.receivedAt+'+09:00').toISOString();
@@ -714,7 +726,7 @@ function openIntake(){
     }else await api('call-note',{id:callNoteId,leadId:registered.id,note:b.callNote});
    }
    if(demo)render(true);else await refresh();
-   $('dialog').close();show('저장했습니다.');
+   $('dialog').close();render(true);show('저장했습니다.');
   }catch(err){$('error').textContent=err.message;}finally{submit.disabled=false;}
  };
  $('dialog').showModal();

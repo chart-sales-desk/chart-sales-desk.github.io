@@ -560,11 +560,12 @@ function syncAppBadge(count){
 const normalizeSearch=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/\s/g,'');
 function matchesCustomerQuery(lead,query){
  if(!query)return true;
+ if([lead.name,lead.originalName].some(name=>normalizeSearch(name).includes(query)))return true;
  if(/^[+\d().-]+$/.test(query)){
   const digits=query.replace(/\D/g,'');
   return digits.length>=3&&String(lead.phone??'').replace(/\D/g,'').includes(digits);
  }
- return [lead.name,lead.originalName,leadNotes(lead).general].some(value=>normalizeSearch(value).includes(query));
+ return normalizeSearch(leadNotes(lead).general).includes(query);
 }
 function render(forceRows=false){
  const all=state.leads;

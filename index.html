@@ -136,6 +136,12 @@ function isProspect(l){
 }
 function priority(l,now=localNow()){
  if(l.contact==='종료')return [9,'불량'];
+ const status=callStatus(l);
+ const interestRank={'가망':1,'관심도 중':4,'관심도 하':5}[status];
+ if(interestRank!==undefined){
+  if(l.callback)return l.callback<=now?[0,'재통화 시간 도래']:[7,'재통화 예정'];
+  return [interestRank,status];
+ }
  if(l.stage==='탐지기 설치 완료')return [9,'완료'];
  if(!isProspect(l))return [8,'입금완료'];
  if(l.callback)return l.callback<=now?[0,'재통화 시간 도래']:[7,'재통화 예정'];
@@ -781,5 +787,4 @@ else if(startQuery.get('view')==='today')selectCohort('today',true);
 render();
 refresh();setInterval(refresh,4000);
 </script></body></html>
-
 

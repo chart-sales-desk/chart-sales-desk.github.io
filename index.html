@@ -61,6 +61,18 @@
 .receipt-presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px}.receipt-presets [aria-pressed=true]{background:#e6efff;border-color:var(--accent);color:#203e80}
 .filter-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.filter-heading h3{margin:0}
 @media(min-width:851px){.nav{min-height:0;overflow-y:auto}.nav button{padding-block:8px}}
+#rows{--lead-blue:#edf4ff;--lead-sand:#fff7e8}
+/* Each customer occupies a details row and a memo row, with a spacer between customers. */
+#rows>.lead-row,#rows>.lead-memo-row{--lead-card-background:var(--lead-blue)}
+#rows>.lead-row:nth-child(6n+4),#rows>.lead-memo-row:nth-child(6n+5){--lead-card-background:var(--lead-sand)}
+@media(min-width:1201px){
+ #queue #rows>.lead-row:not(.notification-lead)>td,
+ #queue #rows>.lead-memo-row:not(.notification-memo)>.memo-cell{background:var(--lead-card-background)}
+}
+@media(max-width:1200px){
+ #rows>.lead-row:not(.notification-lead),
+ #rows>.lead-memo-row:not(.notification-memo){background:var(--lead-card-background)}
+}
 </style></head><body><div class="shell"><aside><div class="brand"><i aria-hidden="true">↗</i>차트 리드 영업관리</div><nav class="nav" aria-label="화면 선택"><button data-page="home" aria-current="page">대시보드</button><button data-page="queue">연락처 관리</button><button type="button" data-menu-cohort="today">오늘 신규</button><button type="button" data-menu-cohort="callback">재통화 예약</button></nav><div class="aside-foot" id="identity">영업팀 작업공간</div></aside><main>
 <header class="top"><div><div class="sub" id="date"></div><h1 id="heading">영업 대시보드</h1></div><div class="header-actions"><button class="new-badge" type="button" id="newBadge" hidden><span id="badgeLabel">신규 DB</span><strong id="badgeCount" aria-live="polite" aria-atomic="true">0</strong></button><button class="button" type="button" id="pushToggle" hidden>모바일 알림 켜기</button><button class="button" id="demo">샘플 보기</button> <button class="button primary" id="newLead" hidden>고객 직접 등록</button></div></header>
 <div id="banner" role="status" class="notice" hidden></div><section id="summary"><div class="hero"><div><h2 id="heroTitle">오늘의 영업 현황</h2><p>신규 신청부터 통화, MT4 사용과 탐지기 설치까지</p></div><span id="live" class="pill">연결 확인 중</span></div><div class="cards" id="cards"></div></section>
@@ -787,4 +799,3 @@ else if(startQuery.get('view')==='today')selectCohort('today',true);
 render();
 refresh();setInterval(refresh,4000);
 </script></body></html>
-

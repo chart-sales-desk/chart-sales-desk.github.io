@@ -254,6 +254,7 @@ let selectedCohort='';
 let notificationLeadId='', notificationLeadScrolled=false;
 const memoDrafts=new Map();
 const cohorts={
+ all:{label:'전체',matches:()=>true},
  today:{label:'오늘 신규',matches:l=>dayOf(l.received)===state.day&&l.contact==='신규'},
  callback:{label:'재통화 예약',matches:lead=>Boolean(lead.callback)},
  ...Object.fromEntries(callStatuses.map(status=>[status,{label:status,matches:lead=>callStatus(lead)===status}])),

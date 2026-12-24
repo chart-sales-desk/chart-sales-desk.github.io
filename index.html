@@ -682,8 +682,11 @@ function openNameEditor(id){
 function openIntake(){
  const form=$('form');
  $('dialogTitle').textContent='고객 직접 등록';
+ const ownerField=state.role==='admin'
+  ?'<label>담당자<select name="owner"><option value="A">'+esc(ownerName('A'))+'</option><option value="B">'+esc(ownerName('B'))+'</option></select></label>'
+  :'';
  const field=(label,name,type='text',extra='')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" '+extra+'></label>';
- form.innerHTML='<div class="fields">'+field('이름','name','text','required maxlength="100"')+field('전화번호','phone','tel','required maxlength="40"')+'<label>통화상태<select name="callStatus">'+opts(['신규',...callStatuses],'신규')+'</select></label><label>유입경로<select name="source">'+opts(sourceTypes,'인바운드')+'</select></label>'+field('접수 일시 (한국시간)','receivedAt','datetime-local')+'<label class="intake-memo">고객 메모<textarea name="campaign" maxlength="100" placeholder="고객 메모를 입력하세요"></textarea></label><label class="intake-memo">통화내용<textarea name="callNote" maxlength="3000" placeholder="통화 내용을 입력하세요"></textarea></label></div><div id="error" class="error" role="alert"></div><button class="button primary" type="submit">저장</button>';
+ form.innerHTML='<div class="fields">'+field('이름','name','text','required maxlength="100"')+field('전화번호','phone','tel','required maxlength="40"')+'<label>통화상태<select name="callStatus">'+opts(['신규',...callStatuses],'신규')+'</select></label><label>유입경로<select name="source">'+opts(sourceTypes,'인바운드')+'</select></label>'+field('접수 일시 (한국시간)','receivedAt','datetime-local')+ownerField+'<label class="intake-memo">고객 메모<textarea name="campaign" maxlength="100" placeholder="고객 메모를 입력하세요"></textarea></label><label class="intake-memo">통화내용<textarea name="callNote" maxlength="3000" placeholder="통화 내용을 입력하세요"></textarea></label></div><div id="error" class="error" role="alert"></div><button class="button primary" type="submit">저장</button>';
  let registered, callNoteId=crypto.randomUUID();
  form.elements.receivedAt.value=localNow();
  form.onsubmit=async e=>{
@@ -696,7 +699,7 @@ function openIntake(){
    const received=b.receivedAt||new Date().toISOString();
    if(!registered){
     if(demo){
-     registered={id:crypto.randomUUID(),owner:state.leads.filter(l=>dayOf(l.received)===dayOf(received)).length%2?'B':'A'};
+     registered={id:crypto.randomUUID(),owner:b.owner||'A'};
      state.leads.push({...b,...registered,received,contact:'신규',stage:stages[0],intent:'보통',callback:'',note:''});
     }else{
      registered=await api('intake',b);
